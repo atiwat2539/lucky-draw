@@ -169,7 +169,7 @@ export function DashboardPage() {
     void loadDashboard()
 
     const channel = supabase
-      .channel('dashboard-realtime')
+      .channel(`dashboard-realtime-${crypto.randomUUID()}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'events' }, () => {
         void loadDashboard()
       })

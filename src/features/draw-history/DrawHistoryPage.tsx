@@ -82,7 +82,7 @@ export function DrawHistoryPage() {
     void fetchData()
 
     const channel = supabase
-      .channel('history-realtime')
+      .channel(`history-realtime-${crypto.randomUUID()}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'draw_sessions' }, () => {
         void fetchData()
       })

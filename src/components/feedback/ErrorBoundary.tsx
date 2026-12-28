@@ -16,8 +16,10 @@ export class ErrorBoundary extends Component<Props, State> {
     return { hasError: true }
   }
 
-  componentDidCatch() {
-    // Intentionally suppress stack trace in UI for security
+  componentDidCatch(error: Error) {
+    if (import.meta.env.DEV) {
+      console.error('ErrorBoundary caught:', error)
+    }
   }
 
   handleReload = () => {

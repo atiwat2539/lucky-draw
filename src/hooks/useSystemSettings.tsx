@@ -1,8 +1,24 @@
-import { useCallback, useEffect, useState } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react'
 import { isSupabaseConfigured, supabase } from '@/lib/supabase'
 import { DEFAULT_SYSTEM_SETTINGS, type AllSystemSettings } from '@/types/database'
 
-export function useSystemSettings() {
+interface SystemSettingsContextValue {
+  settings: AllSystemSettings
+  loading: boolean
+  refreshSettings: () => Promise<void>
+}
+
+const SystemSettingsContext = createContext<SystemSettingsContextValue | null>(null)
+
+export function SystemSettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<AllSystemSettings>(DEFAULT_SYSTEM_SETTINGS)
   const [loading, setLoading] = useState(true)
 
@@ -39,8 +55,9 @@ export function useSystemSettings() {
     void fetchSettings()
     if (!isSupabaseConfigured) return
 
+    const channelName = `system-settings-${crypto.randomUUID()}`
     const channel = supabase
-      .channel('system-settings-changes')
+      .channel(channelName)
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'system_settings' },
@@ -55,5 +72,25 @@ export function useSystemSettings() {
     }
   }, [fetchSettings])
 
-  return { settings, loading, refreshSettings: fetchSettings }
+  const value = useMemo(
+    () => ({ settings, loading, refreshSettings: fetchSettings }),
+    [settings, loading, fetchSettings]
+  )
+
+  return (
+    <SystemSettingsContext.Provider value={value}>{children}</SystemSettingsContext.Provider>
+  )
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useSystemSettings(): SystemSettingsContextValue {
+  const ctx = useContext(SystemSettingsContext)
+  if (!ctx) {
+    return {
+      settings: DEFAULT_SYSTEM_SETTINGS,
+      loading: false,
+      refreshSettings: async () => {},
+    }
+  }
+  return ctx
 }
