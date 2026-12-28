@@ -1,0 +1,196 @@
+import { useState } from 'react'
+import { Navigate } from 'react-router-dom'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { toast } from 'sonner'
+import { AlertTriangle, KeyRound, Lock, Mail } from 'lucide-react'
+import { useAuth } from './AuthContext'
+import { isSupabaseConfigured } from '@/lib/supabase'
+import { Input } from '@/components/ui/FormControls'
+import { Button } from '@/components/ui/Button'
+import { getFriendlyErrorMessage } from '@/utils/format'
+
+const loginSchema = z.object({
+  email: z.string().email('กรุณากรอกอีเมลให้ถูกต้อง'),
+  password: z.string().min(6, 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร'),
+})
+
+type LoginForm = z.infer<typeof loginSchema>
+
+export function LoginPage() {
+  const { session, signIn, sendPasswordReset } = useAuth()
+  const [mode, setMode] = useState<'login' | 'forgot'>('login')
+  const [resetEmail, setResetEmail] = useState('')
+  const [resetLoading, setResetLoading] = useState(false)
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginForm>({
+    resolver: zodResolver(loginSchema),
+  })
+
+  if (session) {
+    return <Navigate to="/" replace />
+  }
+
+  const onSubmit = async (values: LoginForm) => {
+    const { error } = await signIn(values.email.trim(), values.password)
+    if (error) {
+      toast.error(getFriendlyErrorMessage(error))
+      return
+    }
+    toast.success('เข้าสู่ระบบสำเร็จ')
+  }
+
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!resetEmail.trim()) {
+      toast.error('กรุณากรอกอีเมลของคุณ')
+      return
+    }
+    setResetLoading(true)
+    try {
+      const { error } = await sendPasswordReset(resetEmail.trim())
+      if (error) {
+        toast.error(getFriendlyErrorMessage(error))
+        return
+      }
+      toast.success('ส่งลิงก์สำหรับรีเซ็ตรหัสผ่านไปยังอีเมลแล้ว กรุณาตรวจสอบกล่องจดหมาย')
+      setMode('login')
+    } finally {
+      setResetLoading(false)
+    }
+  }
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-4">
+      <div className="w-full max-w-md space-y-5">
+        <div className="text-center">
+          <img
+            src="/logo.svg"
+            alt="Lucky Draw Logo"
+            className="mx-auto h-14 w-14 rounded-2xl shadow-lg"
+          />
+          <h1 className="mt-4 text-2xl font-bold text-white">
+            Lucky Draw Management System
+          </h1>
+          <p className="mt-1 text-sm text-indigo-200">
+            ระบบบริหารจัดการและสุ่มรายชื่อผู้โชคดี
+          </p>
+        </div>
+
+        {!isSupabaseConfigured && (
+          <div className="rounded-2xl border border-amber-400/40 bg-amber-950/60 p-4 text-sm text-amber-100">
+            <div className="flex items-start gap-2.5">
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
+              <div className="space-y-1">
+                <p className="font-semibold">ยังไม่ได้ตั้งค่าการเชื่อมต่อ Supabase</p>
+                <p className="text-xs leading-relaxed text-amber-200/90">
+                  กรุณาคัดลอกไฟล์ <code className="rounded bg-black/30 px-1">.env.example</code>{' '}
+                  เป็น <code className="rounded bg-black/30 px-1">.env.local</code> แล้วระบุ{' '}
+                  <code className="rounded bg-black/30 px-1">VITE_SUPABASE_URL</code> และ{' '}
+                  <code className="rounded bg-black/30 px-1">VITE_SUPABASE_ANON_KEY</code>{' '}
+                  จากนั้นรัน <code className="rounded bg-black/30 px-1">npm run dev</code> ใหม่
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="rounded-2xl border border-white/10 bg-white p-6 shadow-2xl sm:p-8">
+          {mode === 'login' ? (
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+              <div>
+                <h2 className="text-lg font-semibold text-slate-900">เข้าสู่ระบบ</h2>
+                <p className="text-xs text-slate-500">
+                  ใช้บัญชีที่ได้รับมอบหมายจากผู้ดูแลระบบเพื่อเข้าจัดการกิจกรรม
+                </p>
+              </div>
+
+              <Input
+                label="อีเมล"
+                type="email"
+                autoComplete="email"
+                placeholder="admin@organization.com"
+                error={errors.email?.message}
+                {...register('email')}
+              />
+
+              <Input
+                label="รหัสผ่าน"
+                type="password"
+                autoComplete="current-password"
+                placeholder="••••••••"
+                error={errors.password?.message}
+                {...register('password')}
+              />
+
+              <Button
+                type="submit"
+                className="w-full"
+                size="lg"
+                loading={isSubmitting}
+                disabled={!isSupabaseConfigured}
+              >
+                <Lock className="h-4 w-4" />
+                เข้าสู่ระบบ
+              </Button>
+
+              <div className="text-center">
+                <button
+                  type="button"
+                  onClick={() => setMode('forgot')}
+                  className="cursor-pointer text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                >
+                  ลืมรหัสผ่าน? ส่งลิงก์รีเซ็ตรหัสผ่าน
+                </button>
+              </div>
+            </form>
+          ) : (
+            <form onSubmit={handleForgotPassword} className="space-y-4">
+              <div>
+                <h2 className="text-lg font-semibold text-slate-900">รีเซ็ตรหัสผ่าน</h2>
+                <p className="text-xs text-slate-500">
+                  กรอกอีเมลที่ใช้ลงทะเบียน ระบบจะส่งลิงก์สำหรับตั้งรหัสผ่านใหม่
+                </p>
+              </div>
+
+              <Input
+                label="อีเมล"
+                type="email"
+                value={resetEmail}
+                onChange={(e) => setResetEmail(e.target.value)}
+                placeholder="your-email@organization.com"
+                required
+              />
+
+              <Button
+                type="submit"
+                className="w-full"
+                loading={resetLoading}
+                disabled={!isSupabaseConfigured}
+              >
+                <Mail className="h-4 w-4" />
+                ส่งลิงก์รีเซ็ตรหัสผ่าน
+              </Button>
+
+              <div className="text-center">
+                <button
+                  type="button"
+                  onClick={() => setMode('login')}
+                  className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900"
+                >
+                  <KeyRound className="h-3.5 w-3.5" />
+                  กลับไปหน้าเข้าสู่ระบบ
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
