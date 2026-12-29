@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { Info, KeyRound, Save, Shield, Sliders, Users } from 'lucide-react'
+import { AlertTriangle, Info, KeyRound, RotateCcw, Save, Shield, Sliders, Trash2, Users } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/features/auth/AuthContext'
 import { useSystemSettings } from '@/hooks/useSystemSettings'
 import { Badge, Card } from '@/components/ui/Surface'
 import { Button } from '@/components/ui/Button'
 import { Input, Select } from '@/components/ui/FormControls'
+import { ConfirmDialog, Modal } from '@/components/ui/Modal'
 import { LoadingSpinner } from '@/components/feedback/States'
 import { getFriendlyErrorMessage } from '@/utils/format'
 import type {
@@ -38,6 +39,13 @@ export function SettingsPage() {
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [changingPassword, setChangingPassword] = useState(false)
+
+  // Admin Reset states
+  const [resetDrawsOpen, setResetDrawsOpen] = useState(false)
+  const [resettingDraws, setResettingDraws] = useState(false)
+  const [resetAllOpen, setResetAllOpen] = useState(false)
+  const [resetConfirmText, setResetConfirmText] = useState('')
+  const [resettingAll, setResettingAll] = useState(false)
 
   useEffect(() => {
     setGeneral(settings.general)
@@ -125,6 +133,44 @@ export function SettingsPage() {
       toast.error(getFriendlyErrorMessage(err))
     } finally {
       setChangingPassword(false)
+    }
+  }
+
+  const handleResetDraws = async () => {
+    setResettingDraws(true)
+    try {
+      const { error } = await supabase.rpc('admin_reset_draw_results', {
+        p_event_id: null,
+      })
+      if (error) throw error
+      toast.success('รีเซ็ตผลการสุ่มทั้งหมดและคืนสิทธิ์ผู้เข้าร่วมเรียบร้อยแล้ว')
+      setResetDrawsOpen(false)
+    } catch (err) {
+      toast.error(getFriendlyErrorMessage(err))
+    } finally {
+      setResettingDraws(false)
+    }
+  }
+
+  const handleResetAllData = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (resetConfirmText.trim() !== 'RESET') {
+      toast.error('กรุณาพิมพ์คำว่า RESET ให้ถูกต้องเพื่อยืนยัน')
+      return
+    }
+    setResettingAll(true)
+    try {
+      const { error } = await supabase.rpc('admin_reset_all_data', {
+        p_confirm_phrase: resetConfirmText.trim(),
+      })
+      if (error) throw error
+      toast.success('ล้างข้อมูลทั้งหมดในระบบเรียบร้อยแล้ว (ยังคงบัญชีผู้ใช้งานและการตั้งค่าไว้)')
+      setResetAllOpen(false)
+      setResetConfirmText('')
+    } catch (err) {
+      toast.error(getFriendlyErrorMessage(err))
+    } finally {
+      setResettingAll(false)
     }
   }
 
@@ -430,6 +476,123 @@ export function SettingsPage() {
           </p>
         </Card>
       </div>
+
+      {/* Danger Zone: Reset Data (Admin Only) */}
+      {isAdmin && (
+        <Card className="border-rose-200/90 bg-rose-50/40 p-6 space-y-4">
+          <div className="flex items-center gap-2 text-base font-bold text-rose-700">
+            <AlertTriangle className="h-5 w-5" />
+            รีเซ็ตข้อมูลในระบบ (เฉพาะ Admin)
+          </div>
+          <p className="text-xs text-rose-700/85">
+            ใช้สำหรับล้างผลทดสอบก่อนเริ่มงานจริง หรือล้างข้อมูลกิจกรรมทั้งหมดเพื่อเริ่มต้นใหม่
+            (การกระทำนี้ไม่สามารถย้อนกลับได้ กรุณาตรวจสอบให้แน่ใจก่อนดำเนินการ)
+          </p>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="flex flex-col justify-between rounded-2xl border border-amber-200 bg-white p-4">
+              <div>
+                <h3 className="text-sm font-bold text-[#353A36]">
+                  1. รีเซ็ตเฉพาะผลการสุ่มทั้งหมด
+                </h3>
+                <p className="mt-1 text-xs text-[#6E6880]">
+                  ลบประวัติการสุ่มและรายชื่อผู้ชนะทั้งหมด พร้อมคืนสิทธิ์ให้ผู้เข้าร่วมทุกคนและรีเซ็ตจำนวนของขวัญคงเหลือ
+                  (ยังคงกิจกรรม รายชื่อ และของรางวัลไว้ครบ)
+                </p>
+              </div>
+              <div className="mt-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setResetDrawsOpen(true)}
+                >
+                  <RotateCcw className="h-4 w-4" />
+                  รีเซ็ตผลการสุ่มทั้งหมด
+                </Button>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-2xl border border-rose-200 bg-white p-4">
+              <div>
+                <h3 className="text-sm font-bold text-rose-700">
+                  2. รีเซ็ตข้อมูลทั้งหมดในระบบ (ล้างทั้งหมด)
+                </h3>
+                <p className="mt-1 text-xs text-[#6E6880]">
+                  ลบกิจกรรม รายชื่อผู้เข้าร่วม ประเภทและรายการของขวัญ รวมถึงประวัติการสุ่มทั้งหมดออกจากฐานข้อมูล
+                  (ยังคงบัญชีผู้ใช้งานและการตั้งค่าระบบไว้)
+                </p>
+              </div>
+              <div className="mt-4">
+                <Button
+                  type="button"
+                  variant="danger"
+                  onClick={() => {
+                    setResetConfirmText('')
+                    setResetAllOpen(true)
+                  }}
+                >
+                  <Trash2 className="h-4 w-4" />
+                  ล้างข้อมูลทั้งหมด
+                </Button>
+              </div>
+            </div>
+          </div>
+        </Card>
+      )}
+
+      {/* Confirm Reset Draw Results */}
+      <ConfirmDialog
+        open={resetDrawsOpen}
+        onClose={() => setResetDrawsOpen(false)}
+        onConfirm={handleResetDraws}
+        loading={resettingDraws}
+        title="ยืนยันการรีเซ็ตผลการสุ่มทั้งหมด"
+        description="ประวัติการสุ่มและรายชื่อผู้ชนะทั้งหมดจะถูกลบ ผู้เข้าร่วมทุกคนจะได้รับสิทธิ์ลุ้นรางวัลคืน และจำนวนของขวัญคงเหลือจะถูกรีเซ็ตกลับเป็นค่าเริ่มต้น คุณต้องการดำเนินการต่อหรือไม่?"
+        confirmLabel="ยืนยันรีเซ็ตผลการสุ่ม"
+      />
+
+      {/* Confirm Full System Data Reset */}
+      <Modal
+        open={resetAllOpen}
+        onClose={() => setResetAllOpen(false)}
+        title="ยืนยันการล้างข้อมูลทั้งหมดในระบบ"
+        description="ข้อมูลกิจกรรม รายชื่อผู้เข้าร่วม ของรางวัล และประวัติการสุ่มทั้งหมดจะถูกลบถาวร (ไม่สามารถกู้คืนได้)"
+      >
+        <form onSubmit={handleResetAllData} className="space-y-4">
+          <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
+            เพื่อป้องกันการกดผิดพลาด กรุณาพิมพ์คำว่า <strong>RESET</strong> (ตัวพิมพ์ใหญ่)
+            ในช่องด้านล่างเพื่อยืนยัน
+          </div>
+
+          <Input
+            label="พิมพ์คำว่า RESET เพื่อยืนยัน"
+            value={resetConfirmText}
+            onChange={(e) => setResetConfirmText(e.target.value)}
+            placeholder="RESET"
+            autoComplete="off"
+            required
+          />
+
+          <div className="flex justify-end gap-2.5 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setResetAllOpen(false)}
+              disabled={resettingAll}
+            >
+              ยกเลิก
+            </Button>
+            <Button
+              type="submit"
+              variant="danger"
+              loading={resettingAll}
+              disabled={resetConfirmText.trim() !== 'RESET'}
+            >
+              ยืนยันล้างข้อมูลทั้งหมด
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   )
 }
