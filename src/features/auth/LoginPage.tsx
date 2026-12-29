@@ -9,6 +9,7 @@ import { useAuth } from './AuthContext'
 import { isSupabaseConfigured } from '@/lib/supabase'
 import { Input } from '@/components/ui/FormControls'
 import { Button } from '@/components/ui/Button'
+import { FestiveBackdrop } from '@/components/ui/FestiveBackdrop'
 import { getFriendlyErrorMessage } from '@/utils/format'
 
 const loginSchema = z.object({
@@ -66,8 +67,9 @@ export function LoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-[#FBE6E5] via-[#F2ECFA] to-[#E6EEF9] p-4">
-      {/* Pantone Pastel Floating Orbs: Rose Quartz, Serenity, Peach Fuzz, Neo Mint */}
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-[#FBE6E5] via-[#EAF7F1] to-[#E6EEF9] p-4">
+      <FestiveBackdrop density="festive" showLights />
+      {/* Pantone Pastel Holiday Orbs: Rose Quartz, Serenity, Pine Mint, Champagne */}
       <div className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#F7CAC9]/55 blur-3xl" />
       <div className="pointer-events-none absolute top-1/3 -right-24 h-96 w-96 rounded-full bg-[#92A8D1]/40 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-24 left-1/4 h-80 w-80 rounded-full bg-[#FFBE98]/40 blur-3xl" />
@@ -82,9 +84,9 @@ export function LoginPage() {
               className="mx-auto h-18 w-18 rounded-3xl shadow-xl shadow-[#C5B4E3]/40 ring-4 ring-white/90"
             />
           </div>
-          <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3.5 py-1 text-xs font-semibold text-[#7E6BA8] shadow-xs ring-1 ring-[#E4D8F0]">
+          <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3.5 py-1 text-xs font-semibold text-[#657FAE] shadow-xs ring-1 ring-[#E4D8F0]">
             <Sparkles className="h-3.5 w-3.5 text-[#E59EA8]" />
-            Pantone Pastel Edition
+            🎄 Merry Christmas & Happy New Year ✨
           </div>
           <h1 className="mt-2 bg-gradient-to-r from-[#657FAE] via-[#8E79B8] to-[#CE828D] bg-clip-text text-2xl font-extrabold text-transparent sm:text-3xl">
             ระบบสุ่มรายชื่อผู้โชคดี

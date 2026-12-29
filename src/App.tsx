@@ -3,7 +3,7 @@ import { Toaster } from 'sonner'
 import { ErrorBoundary } from '@/components/feedback/ErrorBoundary'
 import { AuthProvider } from '@/features/auth/AuthContext'
 import { SystemSettingsProvider } from '@/hooks/useSystemSettings'
-import { ProtectedRoute } from '@/features/auth/ProtectedRoute'
+import { GameStageRoute, ProtectedRoute } from '@/features/auth/ProtectedRoute'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
@@ -24,16 +24,24 @@ export function App() {
             <Routes>
               <Route path="/login" element={<LoginPage />} />
               <Route path="/reset-password" element={<ResetPasswordPage />} />
+
+              {/* Dedicated Full-Screen Game / Stage Mode (No Back-Office Sidebar) */}
+              <Route element={<GameStageRoute />}>
+                <Route path="/play" element={<LuckyDrawPage />} />
+                <Route path="/lucky-draw" element={<LuckyDrawPage />} />
+              </Route>
+
+              {/* Back-Office Management System */}
               <Route element={<ProtectedRoute />}>
                 <Route path="/" element={<DashboardPage />} />
                 <Route path="/events" element={<EventsPage />} />
                 <Route path="/participants" element={<ParticipantsPage />} />
                 <Route path="/prizes" element={<PrizesPage />} />
-                <Route path="/lucky-draw" element={<LuckyDrawPage />} />
                 <Route path="/history" element={<DrawHistoryPage />} />
                 <Route path="/reports" element={<ReportsPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
               </Route>
+
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </BrowserRouter>

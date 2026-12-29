@@ -3,24 +3,24 @@
 @layer base {
   :root {
     --font-sans: 'Prompt', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
-    /* Iconic Pantone Pastel Palette */
+    /* Pantone Pastel Christmas & New Year Palette */
     --pantone-rose-quartz: #F7CAC9;
     --pantone-serenity: #92A8D1;
     --pantone-peach-fuzz: #FFBE98;
     --pantone-lavender: #C5B4E3;
-    --pantone-neo-mint: #A7E3CE;
-    --pantone-buttercream: #F6E2A3;
-    --pantone-cloud: #FAF8F5;
+    --pantone-pine-mint: #A7E3CE;
+    --pantone-champagne: #F6E2A3;
+    --pantone-snow: #FAF9F6;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: var(--pantone-cloud);
+    background-color: var(--pantone-snow);
     background-image:
-      radial-gradient(at 0% 0%, rgba(247, 202, 201, 0.36) 0px, transparent 48%),
-      radial-gradient(at 100% 0%, rgba(146, 168, 209, 0.32) 0px, transparent 48%),
-      radial-gradient(at 100% 100%, rgba(167, 227, 206, 0.3) 0px, transparent 50%),
-      radial-gradient(at 0% 100%, rgba(255, 190, 152, 0.28) 0px, transparent 48%);
+      radial-gradient(at 0% 0%, rgba(247, 202, 201, 0.35) 0px, transparent 48%),
+      radial-gradient(at 100% 0%, rgba(167, 227, 206, 0.34) 0px, transparent 48%),
+      radial-gradient(at 100% 100%, rgba(146, 168, 209, 0.32) 0px, transparent 50%),
+      radial-gradient(at 0% 100%, rgba(246, 226, 163, 0.34) 0px, transparent 48%);
     background-attachment: fixed;
     color: #3D3A4B;
   }
@@ -31,40 +31,103 @@
     transform: translateY(0px) rotate(0deg);
   }
   50% {
-    transform: translateY(-8px) rotate(3deg);
+    transform: translateY(-9px) rotate(3deg);
   }
 }
 
 @keyframes wiggle {
   0%, 100% {
-    transform: rotate(-3deg);
+    transform: rotate(-5deg);
   }
   50% {
-    transform: rotate(3deg);
+    transform: rotate(5deg);
   }
 }
 
-@keyframes slotPulse {
+@keyframes giftBounce {
   0%, 100% {
-    transform: scale(1);
+    transform: translateY(0) scale(1, 1);
+  }
+  30% {
+    transform: translateY(-14px) scale(0.95, 1.07);
+  }
+  55% {
+    transform: translateY(0) scale(1.06, 0.94);
+  }
+  75% {
+    transform: translateY(-6px) scale(0.98, 1.03);
+  }
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
   }
   50% {
-    transform: scale(1.04);
+    transform: translate3d(24px, 50vh, 0) rotate(180deg);
+  }
+  90% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(-16px, 108vh, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.88);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes slotReel {
+  0% {
+    transform: translateY(10px) scale(0.97);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateY(0) scale(1.03);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-8px) scale(0.97);
+    opacity: 0.75;
   }
 }
 
 @keyframes winnerPop {
   0% {
     opacity: 0;
-    transform: scale(0.76) translateY(20px) rotate(-2deg);
+    transform: scale(0.68) translateY(28px) rotate(-3deg);
   }
   65% {
     opacity: 1;
-    transform: scale(1.04) translateY(-5px) rotate(1deg);
+    transform: scale(1.06) translateY(-6px) rotate(1deg);
   }
   100% {
     opacity: 1;
     transform: scale(1) translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes cardEntrance {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -77,42 +140,77 @@
     opacity: 1;
   }
   100% {
-    transform: translateY(420px) rotate(540deg) scale(0.8);
+    transform: translateY(520px) rotate(600deg) scale(0.85);
     opacity: 0;
   }
 }
 
 @keyframes shimmerGlow {
   0%, 100% {
-    box-shadow: 0 0 26px rgba(247, 202, 201, 0.45), 0 0 50px rgba(146, 168, 209, 0.35);
+    box-shadow: 0 0 28px rgba(246, 226, 163, 0.55), 0 0 56px rgba(247, 202, 201, 0.45);
   }
   50% {
-    box-shadow: 0 0 38px rgba(255, 190, 152, 0.55), 0 0 64px rgba(197, 180, 227, 0.45);
+    box-shadow: 0 0 42px rgba(167, 227, 206, 0.6), 0 0 72px rgba(246, 226, 163, 0.55);
+  }
+}
+
+@keyframes fireworkSpark {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  40% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
   }
 }
 
 .animate-float-slow {
-  animation: floatSlow 4.5s ease-in-out infinite;
+  animation: floatSlow 4.2s ease-in-out infinite;
 }
 
 .animate-wiggle {
-  animation: wiggle 2.4s ease-in-out infinite;
+  animation: wiggle 2.2s ease-in-out infinite;
 }
 
-.animate-slot-pulse {
-  animation: slotPulse 0.24s ease-in-out infinite;
+.animate-gift-bounce {
+  animation: giftBounce 1.4s ease-in-out infinite;
+}
+
+.animate-snowfall {
+  animation: snowfall linear infinite;
+}
+
+.animate-twinkle {
+  animation: twinkle 2.2s ease-in-out infinite;
+}
+
+.animate-slot-reel {
+  animation: slotReel 0.16s ease-in-out infinite;
 }
 
 .animate-winner-pop {
-  animation: winnerPop 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: winnerPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-card-entrance {
+  animation: cardEntrance 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-confetti {
-  animation: confettiFall 2.8s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+  animation: confettiFall 3s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
 }
 
 .animate-shimmer-glow {
-  animation: shimmerGlow 2.4s ease-in-out infinite;
+  animation: shimmerGlow 2s ease-in-out infinite;
+}
+
+.animate-firework {
+  animation: fireworkSpark 2.2s ease-out infinite;
 }
 
 @media print {

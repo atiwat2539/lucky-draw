@@ -258,21 +258,21 @@ export function DashboardPage() {
               {realtimeConnected ? 'อัปเดตสดแบบ Realtime' : 'กำลังเชื่อมต่อ Realtime...'}
             </div>
             <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
-              แดชบอร์ดภาพรวม
+              แดชบอร์ดระบบหลังบ้าน 🎄
               <PartyPopper className="animate-wiggle h-7 w-7 text-[#FDF2C5]" />
             </h1>
             <p className="text-sm text-white/90">
-              ติดตามกิจกรรม รายชื่อผู้มีสิทธิ์ และรายชื่อผู้โชคดีทั้งหมดได้ในที่เดียว
+              Merry Christmas & Happy New Year ✨ จัดการกิจกรรม รายชื่อ และเปิดหน้าจอเล่นเกมได้ทันที
             </p>
           </div>
 
-          <Link to="/lucky-draw">
+          <Link to="/play">
             <Button
               size="lg"
               className="bg-white text-[#6D5B95] shadow-md hover:bg-[#FDF8EE] hover:text-[#574580]"
             >
               <Sparkles className="h-5 w-5 text-[#E8A57B]" />
-              ไปหน้าสุ่มผู้โชคดี
+              เปิดหน้าจอเล่นเกม 🎄
             </Button>
           </Link>
         </div>
@@ -343,10 +343,10 @@ export function DashboardPage() {
                       เริ่ม: {formatDateTime(ev.start_at, settings.general.timezone)}
                     </p>
                   </div>
-                  <Link to={`/lucky-draw?eventId=${ev.id}`}>
+                  <Link to={`/play?eventId=${ev.id}`}>
                     <Button size="sm">
                       <Sparkles className="h-3.5 w-3.5" />
-                      สุ่มรางวัล
+                      เปิดหน้าจอสุ่ม
                     </Button>
                   </Link>
                 </div>

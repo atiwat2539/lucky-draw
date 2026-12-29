@@ -322,7 +322,7 @@ export function EventsPage() {
               {ev.status === 'active' && (
                 <Button
                   size="sm"
-                  onClick={() => navigate(`/lucky-draw?eventId=${ev.id}`)}
+                  onClick={() => navigate(`/play?eventId=${ev.id}`)}
                   title="ไปหน้าสุ่มรางวัล"
                 >
                   <Sparkles className="h-3.5 w-3.5" />

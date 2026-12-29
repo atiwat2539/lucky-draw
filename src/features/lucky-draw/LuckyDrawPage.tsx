@@ -1,27 +1,30 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import {
   AlertTriangle,
+  ArrowLeft,
   Award,
   CheckCircle2,
   Crown,
+  Gift,
   Maximize2,
   Minimize2,
-  PartyPopper,
   RefreshCw,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   Users,
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/features/auth/AuthContext'
 import { useSystemSettings } from '@/hooks/useSystemSettings'
-import { Badge, Card } from '@/components/ui/Surface'
+import { Badge } from '@/components/ui/Surface'
 import { Button } from '@/components/ui/Button'
 import { Input, Select } from '@/components/ui/FormControls'
 import { ConfirmDialog } from '@/components/ui/Modal'
 import { ConfettiBurst } from '@/components/ui/ConfettiBurst'
+import { FestiveBackdrop } from '@/components/ui/FestiveBackdrop'
 import { LoadingSpinner } from '@/components/feedback/States'
 import { evaluateDrawReadiness, REPEAT_POLICY_LABELS } from '@/utils/drawRules'
 import { formatDateTime, getFriendlyErrorMessage } from '@/utils/format'
@@ -44,8 +47,9 @@ export function LuckyDrawPage() {
   const [loading, setLoading] = useState(true)
   const [refreshingCount, setRefreshingCount] = useState(false)
 
+  const [showControls, setShowControls] = useState(true)
+  const [isFullscreen, setIsFullscreen] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
-  const [stageFullscreen, setStageFullscreen] = useState(false)
   const [isDrawing, setIsDrawing] = useState(false)
   const [rollingName, setRollingName] = useState<string>('')
   const [result, setResult] = useState<ExecuteDrawResult | null>(null)
@@ -66,6 +70,24 @@ export function LuckyDrawPage() {
   const canManage = selectedEvent
     ? canManageEvent(selectedEvent.id, selectedEvent.created_by)
     : false
+
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement))
+    document.addEventListener('fullscreenchange', onFsChange)
+    return () => document.removeEventListener('fullscreenchange', onFsChange)
+  }, [])
+
+  const toggleBrowserFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen()
+      } else {
+        await document.exitFullscreen()
+      }
+    } catch {
+      // Fallback if browser blocks fullscreen API
+    }
+  }
 
   useEffect(() => {
     async function loadEvents() {
@@ -204,7 +226,7 @@ export function LuckyDrawPage() {
       rollIntervalRef.current = window.setInterval(() => {
         idx = (idx + 1) % pool.length
         setRollingName(pool[idx])
-      }, 70)
+      }, 65)
     }
 
     try {
@@ -215,9 +237,7 @@ export function LuckyDrawPage() {
         p_note: drawNote.trim(),
       })
 
-      if (error) {
-        throw error
-      }
+      if (error) throw error
 
       const drawResult = data as ExecuteDrawResult
       if (!drawResult || !Array.isArray(drawResult.winners) || drawResult.winners.length === 0) {
@@ -234,7 +254,7 @@ export function LuckyDrawPage() {
 
       setResult(drawResult)
       setConfettiKey((k) => k + 1)
-      toast.success(`🎉 ยินดีด้วย! สุ่มผู้โชคดีสำเร็จ ${drawResult.winners.length} ท่าน`)
+      toast.success(`🎄 ยินดีด้วย! สุ่มผู้โชคดีสำเร็จ ${drawResult.winners.length} ท่าน`)
       await fetchEligibleCount()
     } catch (err) {
       const msg = getFriendlyErrorMessage(err)
@@ -253,291 +273,328 @@ export function LuckyDrawPage() {
     }
   }
 
-  if (loading) return <LoadingSpinner label="กำลังเตรียมเวทีสุ่มผู้โชคดี..." />
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#3D5278] via-[#665C8A] to-[#9E6B7B] text-white">
+        <LoadingSpinner label="กำลังเตรียมเวทีคริสต์มาสและปีใหม่..." />
+      </div>
+    )
+  }
 
   return (
-    <div
-      className={
-        stageFullscreen
-          ? 'fixed inset-0 z-50 overflow-y-auto bg-gradient-to-br from-[#FBE6E5] via-[#EFEAF8] to-[#E4EDF9] p-6 text-[#3D3A4B]'
-          : 'space-y-6'
-      }
-    >
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="flex items-center gap-2 text-2xl font-extrabold text-[#3D3A4B]">
-            <PartyPopper className="h-6 w-6 text-[#DF8F99]" />
-            เวทีสุ่มรายชื่อผู้โชคดี
-          </h1>
-          <p className="mt-0.5 text-sm text-[#7D778F]">
-            สุ่มด้วย Cryptographically Secure Random บนฐานข้อมูล พร้อมบันทึกผลแบบ Atomic Transaction
-          </p>
-        </div>
+    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-gradient-to-br from-[#354A6E] via-[#5E5887] to-[#96687A] text-white">
+      {/* Christmas & New Year Snowfall + Twinkling Fairy Lights */}
+      <FestiveBackdrop density="festive" showLights darkMode />
 
-        <Button variant="outline" onClick={() => setStageFullscreen((v) => !v)}>
-          {stageFullscreen ? (
-            <>
-              <Minimize2 className="h-4 w-4" />
-              ออกจากโหมดฉายขึ้นจอ
-            </>
-          ) : (
-            <>
-              <Maximize2 className="h-4 w-4" />
-              โหมดฉายขึ้นจอขนาดใหญ่
-            </>
-          )}
-        </Button>
-      </div>
+      {/* Ambient Pastel Holiday Glows */}
+      <div className="pointer-events-none fixed -top-32 -left-32 h-96 w-96 rounded-full bg-[#F7CAC9]/25 blur-3xl" />
+      <div className="pointer-events-none fixed top-1/3 -right-32 h-96 w-96 rounded-full bg-[#A7E3CE]/20 blur-3xl" />
+      <div className="pointer-events-none fixed -bottom-32 left-1/3 h-96 w-96 rounded-full bg-[#F6E2A3]/20 blur-3xl" />
 
-      {/* Controls Bar */}
-      <Card className="p-5">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-          <Select
-            label="1. เลือกกิจกรรม"
-            value={selectedEventId}
-            disabled={isDrawing}
-            onChange={(e) => setSelectedEventId(e.target.value)}
-          >
-            {events.length === 0 && <option value="">ยังไม่มีกิจกรรม</option>}
-            {events.map((ev) => (
-              <option key={ev.id} value={ev.id}>
-                [{ev.event_code}] {ev.name} ({ev.status})
-              </option>
-            ))}
-          </Select>
-
-          <Select
-            label="2. เลือกประเภท/รางวัล"
-            value={selectedCategoryId}
-            disabled={isDrawing || categories.length === 0}
-            onChange={(e) => setSelectedCategoryId(e.target.value)}
-          >
-            {categories.length === 0 && <option value="">ยังไม่มีประเภทรางวัล</option>}
-            {categories.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                #{cat.draw_order} {cat.name} ({cat.status === 'open' ? 'เปิด' : 'ปิด'})
-              </option>
-            ))}
-          </Select>
-
-          <Input
-            label="3. จำนวนผู้ได้รับรางวัลรอบนี้"
-            type="number"
-            min={1}
-            value={drawCount}
-            disabled={isDrawing}
-            onChange={(e) => setDrawCount(Math.max(1, Number(e.target.value) || 1))}
+      {/* Dedicated Game Stage Floating Topbar */}
+      <header className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-b border-white/15 bg-white/10 px-4 py-3 pt-5 backdrop-blur-md sm:px-8">
+        <div className="flex items-center gap-3">
+          <img
+            src={settings.general.logoUrl || '/logo.svg'}
+            alt="Logo"
+            className="h-10 w-10 rounded-2xl shadow-md ring-2 ring-white/40"
           />
-
-          <Input
-            label="หมายเหตุรอบนี้ (ถ้ามี)"
-            value={drawNote}
-            disabled={isDrawing}
-            placeholder="เช่น รอบที่ 1 ช่วงบ่าย"
-            onChange={(e) => setDrawNote(e.target.value)}
-          />
-        </div>
-
-        {/* Live Rules & Eligible Banner */}
-        {selectedCategory && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#EAE1F0] bg-gradient-to-r from-[#EEF3FB] via-[#F5F0FC] to-[#FDF0F1] p-4 text-[#3D3A4B]">
-            <div className="space-y-1 text-xs sm:text-sm">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="purple">🎁 {selectedCategory.name}</Badge>
-                <Badge variant={selectedEvent?.status === 'active' ? 'success' : 'warning'}>
-                  สถานะกิจกรรม: {selectedEvent?.status ?? '-'}
-                </Badge>
-              </div>
-              <p className="text-xs text-[#6B657C]">
-                <strong>กติกา:</strong> {REPEAT_POLICY_LABELS[selectedCategory.repeat_policy]}
-                {selectedCategory.eligibility_filter?.departments &&
-                  selectedCategory.eligibility_filter.departments.length > 0 &&
-                  ` • เฉพาะหน่วยงาน: ${selectedCategory.eligibility_filter.departments.join(', ')}`}
-                {selectedCategory.eligibility_filter?.require_checked_in
-                  ? ' • เฉพาะผู้ยืนยันเข้าร่วม (Checked-in)'
-                  : ''}
-              </p>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-base font-extrabold tracking-tight text-white">
+                {settings.general.systemName}
+              </span>
+              <span className="hidden rounded-full bg-[#F6E2A3]/25 px-2.5 py-0.5 text-[11px] font-semibold text-[#FFF4CE] ring-1 ring-[#F6E2A3]/40 sm:inline">
+                🎄 Merry Christmas & Happy New Year ✨
+              </span>
             </div>
+            <p className="text-xs text-white/75">
+              หน้าจอเล่นเกม (Game Stage Mode) • {settings.general.organizationName}
+            </p>
+          </div>
+        </div>
 
-            <div className="flex items-center gap-3">
-              <div className="rounded-2xl bg-white px-4 py-2 text-center shadow-xs ring-1 ring-[#E7DDF0]">
-                <p className="text-[11px] font-medium text-[#7D778F]">ผู้มีสิทธิ์ ณ เวลานี้</p>
-                <p className="flex items-center justify-center gap-1.5 text-xl font-extrabold text-[#3F8C74]">
-                  <Users className="h-4.5 w-4.5" />
-                  {eligibleCount} คน
-                </p>
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => void fetchEligibleCount()}
-                loading={refreshingCount}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowControls((v) => !v)}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/25 bg-white/15 px-3.5 py-2 text-xs font-medium text-white backdrop-blur-xs transition hover:bg-white/25"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            {showControls ? 'ซ่อนแผงควบคุม' : 'ตั้งค่ารอบสุ่ม'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void toggleBrowserFullscreen()}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/25 bg-white/15 px-3.5 py-2 text-xs font-medium text-white backdrop-blur-xs transition hover:bg-white/25"
+          >
+            {isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+            {isFullscreen ? 'ย่อหน้าจอ' : 'เต็มจอ'}
+          </button>
+
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white/90 px-3.5 py-2 text-xs font-semibold text-[#4B4463] shadow-xs transition hover:bg-white"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            ระบบหลังบ้าน
+          </Link>
+        </div>
+      </header>
+
+      {/* Main Content Container */}
+      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-6 px-4 py-6 sm:px-8">
+        {/* Collapsible Stage Controls Panel */}
+        {showControls && (
+          <div className="animate-card-entrance rounded-3xl border border-white/25 bg-white/92 p-5 text-[#3D3A4B] shadow-xl backdrop-blur-md">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+              <Select
+                label="1. เลือกกิจกรรม"
+                value={selectedEventId}
                 disabled={isDrawing}
-                title="รีเฟรชจำนวนผู้มีสิทธิ์"
+                onChange={(e) => setSelectedEventId(e.target.value)}
               >
-                <RefreshCw className="h-4 w-4" />
-              </Button>
+                {events.length === 0 && <option value="">ยังไม่มีกิจกรรม</option>}
+                {events.map((ev) => (
+                  <option key={ev.id} value={ev.id}>
+                    [{ev.event_code}] {ev.name} ({ev.status})
+                  </option>
+                ))}
+              </Select>
+
+              <Select
+                label="2. เลือกประเภท/รางวัล"
+                value={selectedCategoryId}
+                disabled={isDrawing || categories.length === 0}
+                onChange={(e) => setSelectedCategoryId(e.target.value)}
+              >
+                {categories.length === 0 && <option value="">ยังไม่มีประเภทรางวัล</option>}
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    #{cat.draw_order} {cat.name} ({cat.status === 'open' ? 'เปิด' : 'ปิด'})
+                  </option>
+                ))}
+              </Select>
+
+              <Input
+                label="3. จำนวนผู้ได้รับรางวัลรอบนี้"
+                type="number"
+                min={1}
+                value={drawCount}
+                disabled={isDrawing}
+                onChange={(e) => setDrawCount(Math.max(1, Number(e.target.value) || 1))}
+              />
+
+              <Input
+                label="หมายเหตุรอบนี้ (ถ้ามี)"
+                value={drawNote}
+                disabled={isDrawing}
+                placeholder="เช่น รอบพิเศษฉลองปีใหม่"
+                onChange={(e) => setDrawNote(e.target.value)}
+              />
             </div>
+
+            {selectedCategory && (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#EAE1F0] bg-gradient-to-r from-[#EEF3FB] via-[#F7F2FC] to-[#FDF0F1] px-4 py-3">
+                <div className="space-y-1 text-xs">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="purple">🎁 {selectedCategory.name}</Badge>
+                    <Badge variant={selectedEvent?.status === 'active' ? 'success' : 'warning'}>
+                      สถานะ: {selectedEvent?.status ?? '-'}
+                    </Badge>
+                  </div>
+                  <p className="text-[#6B657C]">
+                    <strong>กติกา:</strong> {REPEAT_POLICY_LABELS[selectedCategory.repeat_policy]}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <div className="rounded-xl bg-white px-3.5 py-1.5 text-center shadow-2xs ring-1 ring-[#E7DDF0]">
+                    <p className="text-[10px] font-medium text-[#7D778F]">ผู้มีสิทธิ์ปัจจุบัน</p>
+                    <p className="flex items-center justify-center gap-1 text-lg font-extrabold text-[#3F8C74]">
+                      <Users className="h-4 w-4" />
+                      {eligibleCount} คน
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void fetchEligibleCount()}
+                    loading={refreshingCount}
+                    disabled={isDrawing}
+                    title="รีเฟรชจำนวนผู้มีสิทธิ์"
+                  >
+                    <RefreshCw className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
           </div>
         )}
-      </Card>
 
-      {/* Main Pantone Pastel Stage Area */}
-      <div className="relative overflow-hidden rounded-[2rem] border border-[#E5DCEF] bg-gradient-to-br from-[#687EA8] via-[#9886BC] to-[#D99DA6] p-6 text-white shadow-2xl shadow-[#92A8D1]/30 sm:p-10">
-        {/* Decorative Pantone Glows */}
-        <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-[#F7CAC9]/35 blur-3xl" />
-        <div className="pointer-events-none absolute -right-24 -bottom-24 h-80 w-80 rounded-full bg-[#F6E2A3]/30 blur-3xl" />
-        <div className="pointer-events-none absolute top-1/2 left-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#A7E3CE]/15 blur-3xl" />
+        {/* Center Holiday Game Stage */}
+        <div className="relative overflow-hidden rounded-[2.25rem] border border-white/25 bg-white/12 p-6 text-center shadow-2xl backdrop-blur-md sm:p-12">
+          {/* Confetti Celebration Shower */}
+          <ConfettiBurst key={confettiKey} active={Boolean(result)} />
 
-        {/* Pantone Pastel Confetti Burst */}
-        <ConfettiBurst key={confettiKey} active={Boolean(result)} />
-
-        <div className="relative z-10 mx-auto max-w-4xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-1.5 text-xs font-medium text-white backdrop-blur-xs">
-            <ShieldCheck className="h-4 w-4 text-[#C6F6E4]" />
-            Server-Side CSPRNG • Atomic Transaction • Audit Verified
+          {/* Corner Holiday Ornaments */}
+          <div className="pointer-events-none absolute top-5 left-6 animate-wiggle text-2xl opacity-80 sm:text-3xl">
+            🎄
+          </div>
+          <div className="pointer-events-none absolute top-5 right-6 animate-wiggle text-2xl opacity-80 sm:text-3xl">
+            ⛄
           </div>
 
-          <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-white drop-shadow-xs sm:text-4xl">
-            {selectedCategory ? `🎁 ${selectedCategory.name}` : 'กรุณาเลือกกิจกรรมและประเภทรางวัล'}
-          </h2>
-          {selectedEvent && (
-            <p className="mt-1 text-sm text-white/90 sm:text-base">{selectedEvent.name}</p>
-          )}
+          <div className="relative z-10 mx-auto max-w-4xl">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-1.5 text-xs font-medium text-[#FFF7DA] ring-1 ring-white/25">
+              <ShieldCheck className="h-4 w-4 text-[#A7E3CE]" />
+              สุ่มอย่างโปร่งใสด้วย Server CSPRNG • บันทึกผลอัตโนมัติ
+            </div>
 
-          {/* Stage Display Box */}
-          <div
-            className={`mt-8 flex min-h-[280px] flex-col items-center justify-center rounded-3xl border border-white/30 bg-white/15 p-6 backdrop-blur-md transition-all sm:p-10 ${
-              isDrawing ? 'animate-shimmer-glow' : ''
-            }`}
-          >
-            {isDrawing ? (
-              <div className="space-y-4">
-                <p className="text-sm font-semibold tracking-widest text-[#FDF2C5]">
-                  ✨ กำลังสุ่มรายชื่อผู้โชคดี... ✨
-                </p>
-                <div className="animate-slot-pulse rounded-3xl border border-[#FDF2C5]/60 bg-white/20 px-10 py-7 text-3xl font-extrabold text-white shadow-inner sm:text-5xl">
-                  {rollingName || 'กำลังประมวลผลบนฐานข้อมูล...'}
-                </div>
-                <p className="text-xs text-white/85">
-                  กำลังตรวจสอบสิทธิ์และบันทึกผลลงฐานข้อมูลแบบ Atomic Transaction
-                </p>
-              </div>
-            ) : errorMessage ? (
-              <div className="max-w-lg space-y-3 text-center">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#F7CAC9]/30 text-white">
-                  <AlertTriangle className="h-7 w-7" />
-                </div>
-                <h3 className="text-xl font-bold text-white">ไม่สามารถดำเนินการสุ่มได้</h3>
-                <p className="text-sm text-white/90">{errorMessage}</p>
-                <p className="text-xs text-white/75">
-                  ไม่มีการบันทึกผลและไม่มีการตัดสิทธิ์ผู้เข้าร่วมใด ๆ
-                </p>
-              </div>
-            ) : result ? (
-              <div className="w-full space-y-6">
-                <div className="inline-flex items-center gap-2 rounded-full bg-white/25 px-5 py-1.5 text-sm font-bold text-[#FFF7DA] ring-1 ring-white/40">
-                  <Award className="h-4.5 w-4.5 text-[#FDF2C5]" />
-                  🎉 ขอแสดงความยินดีกับผู้โชคดี ({result.winners.length} ท่าน) 🎉
-                </div>
-
-                <div
-                  className={`grid gap-4 ${
-                    result.winners.length === 1
-                      ? 'grid-cols-1'
-                      : result.winners.length === 2
-                        ? 'grid-cols-1 md:grid-cols-2'
-                        : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
-                  }`}
-                >
-                  {result.winners.map((w) => (
-                    <div
-                      key={w.draw_winner_id}
-                      className="animate-winner-pop rounded-3xl border border-white/50 bg-white/92 p-6 text-[#3D3A4B] shadow-xl"
-                    >
-                      <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#F6E2A3] to-[#FFBE98] px-3.5 py-0.5 text-xs font-extrabold text-[#5E402E] shadow-2xs">
-                        <Crown className="h-3.5 w-3.5" />
-                        ผู้โชคดีลำดับที่ {w.draw_rank}
-                      </span>
-                      <p
-                        className={`mt-3 bg-gradient-to-r from-[#5D75A4] via-[#836EB0] to-[#C87985] bg-clip-text font-extrabold text-transparent ${
-                          result.winners.length === 1 ? 'text-4xl sm:text-5xl' : 'text-2xl'
-                        }`}
-                      >
-                        {w.full_name}
-                      </p>
-                      <div className="mt-2 space-y-0.5 text-sm text-[#6B657C]">
-                        {settings.privacy.showCodeOnStage && w.participant_code && (
-                          <p className="font-mono font-semibold text-[#657FAE]">
-                            รหัส: {w.participant_code}
-                          </p>
-                        )}
-                        {settings.privacy.showDepartmentOnStage && w.department && (
-                          <p>{w.department}</p>
-                        )}
-                        {settings.privacy.showEmailOnStage && w.email && (
-                          <p className="text-xs opacity-80">{w.email}</p>
-                        )}
-                        {settings.privacy.showPhoneOnStage && w.phone && (
-                          <p className="text-xs opacity-80">{w.phone}</p>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="flex flex-wrap items-center justify-center gap-4 border-t border-white/25 pt-4 text-xs text-white/90">
-                  <span className="inline-flex items-center gap-1 text-[#D1FAE8]">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    บันทึกผลลงฐานข้อมูลเรียบร้อยแล้ว
-                  </span>
-                  <span>เวลาสุ่ม: {formatDateTime(result.drawn_at, settings.general.timezone)}</span>
-                  <span>ผู้มีสิทธิ์ก่อนสุ่ม: {result.eligible_count} คน</span>
-                  <span className="font-mono">
-                    Hash: {result.commitment_hash.slice(0, 14)}…
-                  </span>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                <div className="animate-float-slow mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-[#FDF2C5] to-[#FFBE98] text-[#6B4834] shadow-lg">
-                  <Sparkles className="h-8 w-8" />
-                </div>
-                <p className="text-lg font-semibold text-white">
-                  พร้อมสุ่มผู้โชคดีจำนวน {drawCount} ท่านแล้ว! ✨
-                </p>
-                {!readiness.canDraw && readiness.reason && (
-                  <p className="rounded-xl bg-white/20 px-4 py-2 text-sm text-[#FFF7DA] ring-1 ring-white/30">
-                    {readiness.reason}
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* Action Button */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            {canManage ? (
-              <Button
-                size="lg"
-                className="h-14 rounded-2xl bg-gradient-to-r from-[#FDF2C5] via-[#FFBE98] to-[#F7CAC9] px-10 text-lg font-extrabold text-[#4E3C4F] shadow-xl shadow-[#3D3A4B]/20 hover:from-[#FFF6D6] hover:via-[#FFCCA9] hover:to-[#FAD6D5]"
-                disabled={isDrawing || !readiness.canDraw}
-                loading={isDrawing}
-                onClick={() => setConfirmOpen(true)}
-              >
-                <Sparkles className="h-5 w-5" />
-                {result ? 'สุ่มรอบถัดไป 🎲' : 'เริ่มสุ่มผู้โชคดี 🎉'}
-              </Button>
-            ) : (
-              <p className="rounded-2xl bg-white/20 px-4 py-2 text-sm text-white">
-                คุณอยู่ในโหมดดูผลเท่านั้น (เฉพาะ Admin หรือ Staff ที่ได้รับมอบหมายจึงจะกดสุ่มได้)
+            <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white drop-shadow-sm sm:text-5xl">
+              {selectedCategory ? `🎁 ${selectedCategory.name}` : 'กรุณาเลือกกิจกรรมและรางวัล'}
+            </h1>
+            {selectedEvent && (
+              <p className="mt-2 text-base font-medium text-[#FDF2C5] sm:text-lg">
+                ✨ {selectedEvent.name} ✨
               </p>
             )}
+
+            {/* Main Animated Reveal Box */}
+            <div
+              className={`mt-8 flex min-h-[300px] flex-col items-center justify-center rounded-3xl border border-white/30 bg-white/12 p-6 backdrop-blur-md transition-all sm:p-10 ${
+                isDrawing ? 'animate-shimmer-glow' : ''
+              }`}
+            >
+              {isDrawing ? (
+                <div className="space-y-5">
+                  <div className="animate-gift-bounce mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-[#F6E2A3] to-[#F7CAC9] text-[#5E402E] shadow-lg">
+                    <Gift className="h-8 w-8" />
+                  </div>
+                  <p className="text-sm font-semibold tracking-widest text-[#FFF4CE]">
+                    ❄️ กำลังหมุนวงล้อหาผู้โชคดี... ❄️
+                  </p>
+                  <div className="overflow-hidden rounded-3xl border-2 border-[#F6E2A3]/70 bg-white/20 px-10 py-7 shadow-inner">
+                    <div className="animate-slot-reel text-3xl font-extrabold text-white sm:text-5xl">
+                      {rollingName || 'กำลังประมวลผล...'}
+                    </div>
+                  </div>
+                </div>
+              ) : errorMessage ? (
+                <div className="max-w-lg space-y-3 text-center">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#F7CAC9]/30 text-white">
+                    <AlertTriangle className="h-7 w-7" />
+                  </div>
+                  <h3 className="text-xl font-bold text-white">ไม่สามารถดำเนินการสุ่มได้</h3>
+                  <p className="text-sm text-white/90">{errorMessage}</p>
+                </div>
+              ) : result ? (
+                <div className="w-full space-y-6">
+                  <div className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#F6E2A3]/35 to-[#F7CAC9]/35 px-6 py-2 text-base font-bold text-[#FFF8DC] ring-1 ring-[#F6E2A3]/60">
+                    <Award className="h-5 w-5 text-[#F6E2A3]" />
+                    🎉 ขอแสดงความยินดีกับผู้โชคดี ({result.winners.length} ท่าน) 🎉
+                  </div>
+
+                  <div
+                    className={`grid gap-5 ${
+                      result.winners.length === 1
+                        ? 'grid-cols-1'
+                        : result.winners.length === 2
+                          ? 'grid-cols-1 md:grid-cols-2'
+                          : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
+                    }`}
+                  >
+                    {result.winners.map((w, idx) => (
+                      <div
+                        key={w.draw_winner_id}
+                        style={{ animationDelay: `${idx * 120}ms` }}
+                        className="animate-winner-pop relative overflow-hidden rounded-3xl border-2 border-[#F6E2A3]/70 bg-white/95 p-7 text-[#3D3A4B] shadow-2xl"
+                      >
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#F6E2A3] to-[#FFBE98] px-4 py-1 text-xs font-extrabold text-[#5E402E] shadow-xs">
+                          <Crown className="h-3.5 w-3.5" />
+                          ผู้โชคดีลำดับที่ {w.draw_rank}
+                        </span>
+                        <p
+                          className={`mt-4 bg-gradient-to-r from-[#4E6999] via-[#7E6BA8] to-[#C87985] bg-clip-text font-extrabold text-transparent ${
+                            result.winners.length === 1 ? 'text-4xl sm:text-6xl' : 'text-2xl sm:text-3xl'
+                          }`}
+                        >
+                          {w.full_name}
+                        </p>
+                        <div className="mt-3 space-y-1 text-sm text-[#6B657C]">
+                          {settings.privacy.showCodeOnStage && w.participant_code && (
+                            <p className="font-mono font-semibold text-[#5A74A6]">
+                              รหัส: {w.participant_code}
+                            </p>
+                          )}
+                          {settings.privacy.showDepartmentOnStage && w.department && (
+                            <p className="font-medium">{w.department}</p>
+                          )}
+                          {settings.privacy.showEmailOnStage && w.email && (
+                            <p className="text-xs opacity-80">{w.email}</p>
+                          )}
+                          {settings.privacy.showPhoneOnStage && w.phone && (
+                            <p className="text-xs opacity-80">{w.phone}</p>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-center gap-4 border-t border-white/25 pt-4 text-xs text-white/90">
+                    <span className="inline-flex items-center gap-1 text-[#C6F6E4]">
+                      <CheckCircle2 className="h-4 w-4" />
+                      บันทึกผลเรียบร้อยแล้ว
+                    </span>
+                    <span>เวลาสุ่ม: {formatDateTime(result.drawn_at, settings.general.timezone)}</span>
+                    <span>ผู้มีสิทธิ์ก่อนสุ่ม: {result.eligible_count} คน</span>
+                    <span className="font-mono">Hash: {result.commitment_hash.slice(0, 12)}…</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="animate-gift-bounce mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-[#F6E2A3] via-[#FFBE98] to-[#F7CAC9] text-[#5E402E] shadow-xl">
+                    <Gift className="h-10 w-10" />
+                  </div>
+                  <p className="text-xl font-bold text-white sm:text-2xl">
+                    พร้อมเปิดกล่องของขวัญสุ่มผู้โชคดี {drawCount} ท่าน! 🎄✨
+                  </p>
+                  <p className="text-sm text-white/80">
+                    ผู้มีสิทธิ์ลุ้นรางวัลในรอบนี้ทั้งหมด {eligibleCount} คน
+                  </p>
+                  {!readiness.canDraw && readiness.reason && (
+                    <p className="mx-auto max-w-md rounded-2xl bg-white/20 px-4 py-2 text-sm text-[#FFF4CE] ring-1 ring-[#F6E2A3]/40">
+                      {readiness.reason}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Primary Stage Draw Button */}
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+              {canManage ? (
+                <Button
+                  size="lg"
+                  className="h-16 rounded-2xl bg-gradient-to-r from-[#F6E2A3] via-[#FFBE98] to-[#F7CAC9] px-12 text-xl font-extrabold text-[#4A384A] shadow-2xl shadow-black/20 transition-transform hover:scale-[1.03] hover:from-[#FFF5CE] hover:via-[#FFCCA9] hover:to-[#FAD6D5]"
+                  disabled={isDrawing || !readiness.canDraw}
+                  loading={isDrawing}
+                  onClick={() => setConfirmOpen(true)}
+                >
+                  <Sparkles className="h-6 w-6" />
+                  {result ? 'สุ่มผู้โชคดีรอบถัดไป 🎁' : 'กดเริ่มสุ่มผู้โชคดี 🎉'}
+                </Button>
+              ) : (
+                <p className="rounded-2xl bg-white/20 px-5 py-2.5 text-sm text-white">
+                  โหมดรับชมหน้าจอเล่นเกม (เฉพาะ Admin หรือ Staff ที่ได้รับมอบหมายจึงจะกดสุ่มได้)
+                </p>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      </main>
 
       {/* Confirmation Dialog */}
       <ConfirmDialog
@@ -545,9 +602,9 @@ export function LuckyDrawPage() {
         onClose={() => setConfirmOpen(false)}
         onConfirm={handleConfirmDraw}
         variant="primary"
-        title="ยืนยันการเริ่มสุ่มรายชื่อผู้โชคดี 🎉"
-        description={`กิจกรรม: ${selectedEvent?.name ?? '-'} | รางวัล: ${selectedCategory?.name ?? '-'} | จำนวนผู้ได้รับรางวัล: ${drawCount} ท่าน จากผู้มีสิทธิ์ปัจจุบัน ${eligibleCount} ท่าน ระบบจะบันทึกผลและปรับสถานะสิทธิ์ตามกติกาทันที`}
-        confirmLabel="ยืนยันเริ่มสุ่มทันที"
+        title="ยืนยันการเริ่มสุ่มผู้โชคดี 🎄🎉"
+        description={`กิจกรรม: ${selectedEvent?.name ?? '-'} | รางวัล: ${selectedCategory?.name ?? '-'} | จำนวนผู้ได้รับรางวัล: ${drawCount} ท่าน จากผู้มีสิทธิ์ปัจจุบัน ${eligibleCount} ท่าน`}
+        confirmLabel="เริ่มสุ่มเลย!"
       />
     </div>
   )
