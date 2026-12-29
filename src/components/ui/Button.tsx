@@ -13,20 +13,20 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-indigo-600 text-white hover:bg-indigo-700 focus-visible:ring-indigo-500 shadow-xs',
+    'bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 text-white hover:from-violet-700 hover:via-fuchsia-600 hover:to-pink-600 focus-visible:ring-fuchsia-400 shadow-md shadow-fuchsia-500/20 hover:shadow-lg hover:shadow-fuchsia-500/30',
   secondary:
-    'bg-slate-100 text-slate-800 hover:bg-slate-200 focus-visible:ring-slate-400',
+    'bg-violet-100/80 text-violet-800 hover:bg-violet-200/80 focus-visible:ring-violet-400',
   danger:
-    'bg-rose-600 text-white hover:bg-rose-700 focus-visible:ring-rose-500 shadow-xs',
-  ghost: 'bg-transparent text-slate-700 hover:bg-slate-100 focus-visible:ring-slate-400',
+    'bg-gradient-to-r from-rose-500 to-pink-600 text-white hover:from-rose-600 hover:to-pink-700 focus-visible:ring-rose-400 shadow-sm shadow-rose-500/20',
+  ghost: 'bg-transparent text-slate-700 hover:bg-violet-50 hover:text-violet-700 focus-visible:ring-violet-300',
   outline:
-    'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 focus-visible:ring-indigo-500',
+    'border border-violet-200/90 bg-white/90 text-slate-700 hover:border-violet-300 hover:bg-violet-50/60 hover:text-violet-800 focus-visible:ring-violet-400 shadow-2xs',
 }
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-xs gap-1.5 rounded-lg',
-  md: 'h-10 px-4 text-sm gap-2 rounded-lg',
-  lg: 'h-12 px-6 text-base gap-2.5 rounded-xl',
+  sm: 'h-8.5 px-3.5 text-xs gap-1.5 rounded-xl',
+  md: 'h-10 px-4.5 text-sm gap-2 rounded-xl',
+  lg: 'h-12 px-6 text-base gap-2.5 rounded-2xl',
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -36,7 +36,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         disabled={disabled || loading}
         className={cn(
-          'inline-flex cursor-pointer items-center justify-center font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-55',
+          'inline-flex cursor-pointer items-center justify-center font-medium transition-all duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-55 disabled:active:scale-100',
           variantClasses[variant],
           sizeClasses[size],
           className

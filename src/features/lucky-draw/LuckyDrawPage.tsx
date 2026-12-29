@@ -5,8 +5,10 @@ import {
   AlertTriangle,
   Award,
   CheckCircle2,
+  Crown,
   Maximize2,
   Minimize2,
+  PartyPopper,
   RefreshCw,
   ShieldCheck,
   Sparkles,
@@ -19,6 +21,7 @@ import { Badge, Card } from '@/components/ui/Surface'
 import { Button } from '@/components/ui/Button'
 import { Input, Select } from '@/components/ui/FormControls'
 import { ConfirmDialog } from '@/components/ui/Modal'
+import { ConfettiBurst } from '@/components/ui/ConfettiBurst'
 import { LoadingSpinner } from '@/components/feedback/States'
 import { evaluateDrawReadiness, REPEAT_POLICY_LABELS } from '@/utils/drawRules'
 import { formatDateTime, getFriendlyErrorMessage } from '@/utils/format'
@@ -46,6 +49,7 @@ export function LuckyDrawPage() {
   const [isDrawing, setIsDrawing] = useState(false)
   const [rollingName, setRollingName] = useState<string>('')
   const [result, setResult] = useState<ExecuteDrawResult | null>(null)
+  const [confettiKey, setConfettiKey] = useState(0)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const drawingLockRef = useRef(false)
@@ -184,7 +188,6 @@ export function LuckyDrawPage() {
   )
 
   const handleConfirmDraw = async () => {
-    // Hard guard against concurrent clicks / race submissions
     if (drawingLockRef.current || !selectedEvent || !selectedCategory) return
     drawingLockRef.current = true
     setConfirmOpen(false)
@@ -194,7 +197,6 @@ export function LuckyDrawPage() {
 
     const startTime = Date.now()
 
-    // Start visual rolling animation (purely cosmetic; does NOT decide winner)
     if (settings.draw_defaults.enableAnimation) {
       const pool = sampleNames.length > 0 ? sampleNames : ['กำลังสุ่มรายชื่อผู้โชคดี...']
       let idx = 0
@@ -202,11 +204,10 @@ export function LuckyDrawPage() {
       rollIntervalRef.current = window.setInterval(() => {
         idx = (idx + 1) % pool.length
         setRollingName(pool[idx])
-      }, 75)
+      }, 70)
     }
 
     try {
-      // Authoritative Server/Database CSPRNG Atomic Transaction RPC
       const { data, error } = await supabase.rpc('execute_lucky_draw', {
         p_event_id: selectedEvent.id,
         p_prize_category_id: selectedCategory.id,
@@ -223,7 +224,6 @@ export function LuckyDrawPage() {
         throw new Error('ไม่ได้รับผลลัพธ์ผู้โชคดีจากฐานข้อมูล')
       }
 
-      // Ensure smooth minimum animation duration if enabled
       if (settings.draw_defaults.enableAnimation) {
         const elapsed = Date.now() - startTime
         const remaining = Math.max(0, settings.draw_defaults.animationDurationMs - elapsed)
@@ -233,7 +233,8 @@ export function LuckyDrawPage() {
       }
 
       setResult(drawResult)
-      toast.success(`สุ่มผู้โชคดีสำเร็จ จำนวน ${drawResult.winners.length} ท่าน และบันทึกผลแล้ว`)
+      setConfettiKey((k) => k + 1)
+      toast.success(`🎉 ยินดีด้วย! สุ่มผู้โชคดีสำเร็จ ${drawResult.winners.length} ท่าน`)
       await fetchEligibleCount()
     } catch (err) {
       const msg = getFriendlyErrorMessage(err)
@@ -252,13 +253,13 @@ export function LuckyDrawPage() {
     }
   }
 
-  if (loading) return <LoadingSpinner label="กำลังเตรียมหน้าจอสุ่มผู้โชคดี..." />
+  if (loading) return <LoadingSpinner label="กำลังเตรียมเวทีสุ่มผู้โชคดี..." />
 
   return (
     <div
       className={
         stageFullscreen
-          ? 'fixed inset-0 z-50 overflow-y-auto bg-slate-950 p-6 text-white'
+          ? 'fixed inset-0 z-50 overflow-y-auto bg-gradient-to-br from-indigo-950 via-purple-950 to-fuchsia-950 p-6 text-white'
           : 'space-y-6'
       }
     >
@@ -266,11 +267,14 @@ export function LuckyDrawPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1
-            className={`text-2xl font-bold ${stageFullscreen ? 'text-white' : 'text-slate-900'}`}
+            className={`flex items-center gap-2 text-2xl font-extrabold ${
+              stageFullscreen ? 'text-white' : 'text-slate-800'
+            }`}
           >
-            หน้าจอสุ่มรายชื่อผู้โชคดี
+            <PartyPopper className="h-6 w-6 text-pink-500" />
+            เวทีสุ่มรายชื่อผู้โชคดี
           </h1>
-          <p className={`mt-0.5 text-sm ${stageFullscreen ? 'text-slate-300' : 'text-slate-500'}`}>
+          <p className={`mt-0.5 text-sm ${stageFullscreen ? 'text-purple-200' : 'text-slate-500'}`}>
             สุ่มด้วย Cryptographically Secure Random บนฐานข้อมูล พร้อมบันทึกผลแบบ Atomic Transaction
           </p>
         </div>
@@ -296,7 +300,7 @@ export function LuckyDrawPage() {
       {/* Controls Bar */}
       <Card
         className={`p-5 ${
-          stageFullscreen ? 'border-slate-800 bg-slate-900 text-white' : ''
+          stageFullscreen ? 'border-white/15 bg-white/10 text-white backdrop-blur-md' : ''
         }`}
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
@@ -348,10 +352,10 @@ export function LuckyDrawPage() {
 
         {/* Live Rules & Eligible Banner */}
         {selectedCategory && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-indigo-200/60 bg-indigo-50/70 p-4 text-slate-800">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-fuchsia-200/70 bg-gradient-to-r from-violet-50/90 via-fuchsia-50/70 to-pink-50/80 p-4 text-slate-800">
             <div className="space-y-1 text-xs sm:text-sm">
               <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="purple">{selectedCategory.name}</Badge>
+                <Badge variant="purple">🎁 {selectedCategory.name}</Badge>
                 <Badge variant={selectedEvent?.status === 'active' ? 'success' : 'warning'}>
                   สถานะกิจกรรม: {selectedEvent?.status ?? '-'}
                 </Badge>
@@ -368,9 +372,9 @@ export function LuckyDrawPage() {
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="rounded-xl bg-white px-4 py-2 text-center shadow-xs ring-1 ring-slate-200">
+              <div className="rounded-2xl bg-white px-4 py-2 text-center shadow-xs ring-1 ring-fuchsia-100">
                 <p className="text-[11px] font-medium text-slate-500">ผู้มีสิทธิ์ ณ เวลานี้</p>
-                <p className="flex items-center justify-center gap-1.5 text-xl font-extrabold text-emerald-700">
+                <p className="flex items-center justify-center gap-1.5 text-xl font-extrabold text-emerald-600">
                   <Users className="h-4.5 w-4.5" />
                   {eligibleCount} คน
                 </p>
@@ -391,51 +395,62 @@ export function LuckyDrawPage() {
         )}
       </Card>
 
-      {/* Main Stage Area */}
-      <div className="relative overflow-hidden rounded-3xl border border-indigo-500/30 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-6 text-white shadow-2xl sm:p-10">
-        <div className="mx-auto max-w-4xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-medium text-indigo-200">
-            <ShieldCheck className="h-4 w-4 text-emerald-400" />
+      {/* Main Festive Stage Area */}
+      <div className="relative overflow-hidden rounded-[2rem] border border-fuchsia-400/30 bg-gradient-to-br from-violet-900 via-fuchsia-900 to-indigo-950 p-6 text-white shadow-2xl shadow-fuchsia-900/30 sm:p-10">
+        {/* Decorative Ambient Glows */}
+        <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-pink-500/25 blur-3xl" />
+        <div className="pointer-events-none absolute -right-24 -bottom-24 h-80 w-80 rounded-full bg-amber-400/20 blur-3xl" />
+
+        {/* Confetti Celebration Shower */}
+        <ConfettiBurst key={confettiKey} active={Boolean(result)} />
+
+        <div className="relative z-10 mx-auto max-w-4xl text-center">
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-xs font-medium text-pink-100 backdrop-blur-xs">
+            <ShieldCheck className="h-4 w-4 text-emerald-300" />
             Server-Side CSPRNG • Atomic Transaction • Audit Verified
           </div>
 
           <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
-            {selectedCategory ? selectedCategory.name : 'กรุณาเลือกกิจกรรมและประเภทรางวัล'}
+            {selectedCategory ? `🎁 ${selectedCategory.name}` : 'กรุณาเลือกกิจกรรมและประเภทรางวัล'}
           </h2>
           {selectedEvent && (
-            <p className="mt-1 text-sm text-indigo-200/90 sm:text-base">{selectedEvent.name}</p>
+            <p className="mt-1 text-sm text-pink-200/90 sm:text-base">{selectedEvent.name}</p>
           )}
 
           {/* Stage Display Box */}
-          <div className="mt-8 flex min-h-[260px] flex-col items-center justify-center rounded-2xl border border-white/15 bg-white/5 p-6 backdrop-blur-sm sm:p-10">
+          <div
+            className={`mt-8 flex min-h-[280px] flex-col items-center justify-center rounded-3xl border border-white/20 bg-white/10 p-6 backdrop-blur-md transition-all sm:p-10 ${
+              isDrawing ? 'animate-shimmer-glow' : ''
+            }`}
+          >
             {isDrawing ? (
               <div className="space-y-4">
-                <p className="text-sm font-medium uppercase tracking-widest text-amber-300">
-                  กำลังสุ่มรายชื่อผู้โชคดี...
+                <p className="text-sm font-semibold tracking-widest text-amber-300">
+                  ✨ กำลังสุ่มรายชื่อผู้โชคดี... ✨
                 </p>
-                <div className="animate-slot-pulse rounded-2xl bg-white/10 px-8 py-6 text-3xl font-extrabold text-white shadow-inner sm:text-5xl">
+                <div className="animate-slot-pulse rounded-3xl border border-amber-300/40 bg-gradient-to-r from-fuchsia-500/30 via-pink-500/30 to-amber-400/30 px-10 py-7 text-3xl font-extrabold text-white shadow-inner sm:text-5xl">
                   {rollingName || 'กำลังประมวลผลบนฐานข้อมูล...'}
                 </div>
-                <p className="text-xs text-indigo-200/80">
-                  ระบบกำลังตรวจสอบสิทธิ์และบันทึกผลลงฐานข้อมูลแบบ Atomic Transaction
+                <p className="text-xs text-pink-100/80">
+                  กำลังตรวจสอบสิทธิ์และบันทึกผลลงฐานข้อมูลแบบ Atomic Transaction
                 </p>
               </div>
             ) : errorMessage ? (
               <div className="max-w-lg space-y-3 text-center">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-rose-500/20 text-rose-300">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-rose-500/25 text-rose-200">
                   <AlertTriangle className="h-7 w-7" />
                 </div>
                 <h3 className="text-xl font-bold text-rose-200">ไม่สามารถดำเนินการสุ่มได้</h3>
                 <p className="text-sm text-rose-100/90">{errorMessage}</p>
-                <p className="text-xs text-slate-300">
+                <p className="text-xs text-pink-200/80">
                   ไม่มีการบันทึกผลและไม่มีการตัดสิทธิ์ผู้เข้าร่วมใด ๆ
                 </p>
               </div>
             ) : result ? (
               <div className="w-full space-y-6">
-                <div className="inline-flex items-center gap-2 rounded-full bg-amber-400/20 px-4 py-1 text-sm font-semibold text-amber-300">
-                  <Award className="h-4.5 w-4.5" />
-                  ขอแสดงความยินดีกับผู้โชคดี ({result.winners.length} ท่าน)
+                <div className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-400/30 to-pink-400/30 px-5 py-1.5 text-sm font-bold text-amber-200 ring-1 ring-amber-300/40">
+                  <Award className="h-4.5 w-4.5 text-amber-300" />
+                  🎉 ขอแสดงความยินดีกับผู้โชคดี ({result.winners.length} ท่าน) 🎉
                 </div>
 
                 <div
@@ -450,19 +465,20 @@ export function LuckyDrawPage() {
                   {result.winners.map((w) => (
                     <div
                       key={w.draw_winner_id}
-                      className="animate-winner-pop rounded-2xl border border-amber-300/40 bg-gradient-to-b from-amber-400/20 to-white/10 p-6 shadow-lg"
+                      className="animate-winner-pop rounded-3xl border border-amber-300/50 bg-gradient-to-b from-amber-300/25 via-pink-400/15 to-white/10 p-6 shadow-xl"
                     >
-                      <span className="inline-block rounded-full bg-amber-400 px-3 py-0.5 text-xs font-bold text-slate-950">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-300 to-yellow-400 px-3.5 py-0.5 text-xs font-extrabold text-slate-950 shadow-xs">
+                        <Crown className="h-3.5 w-3.5" />
                         ผู้โชคดีลำดับที่ {w.draw_rank}
                       </span>
                       <p
-                        className={`mt-3 font-extrabold text-white ${
+                        className={`mt-3 font-extrabold text-white drop-shadow-xs ${
                           result.winners.length === 1 ? 'text-4xl sm:text-5xl' : 'text-2xl'
                         }`}
                       >
                         {w.full_name}
                       </p>
-                      <div className="mt-2 space-y-0.5 text-sm text-indigo-100">
+                      <div className="mt-2 space-y-0.5 text-sm text-pink-100">
                         {settings.privacy.showCodeOnStage && w.participant_code && (
                           <p className="font-mono text-amber-200">รหัส: {w.participant_code}</p>
                         )}
@@ -480,7 +496,7 @@ export function LuckyDrawPage() {
                   ))}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-center gap-4 border-t border-white/10 pt-4 text-xs text-indigo-200/80">
+                <div className="flex flex-wrap items-center justify-center gap-4 border-t border-white/15 pt-4 text-xs text-pink-100/85">
                   <span className="inline-flex items-center gap-1 text-emerald-300">
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     บันทึกผลลงฐานข้อมูลเรียบร้อยแล้ว
@@ -494,12 +510,14 @@ export function LuckyDrawPage() {
               </div>
             ) : (
               <div className="space-y-3">
-                <Sparkles className="mx-auto h-12 w-12 text-amber-300/80" />
-                <p className="text-lg font-medium text-indigo-100">
-                  พร้อมดำเนินการสุ่มผู้โชคดีจำนวน {drawCount} ท่าน
+                <div className="animate-float-slow mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-amber-300 to-pink-400 text-slate-950 shadow-lg">
+                  <Sparkles className="h-8 w-8" />
+                </div>
+                <p className="text-lg font-semibold text-pink-100">
+                  พร้อมสุ่มผู้โชคดีจำนวน {drawCount} ท่านแล้ว! ✨
                 </p>
                 {!readiness.canDraw && readiness.reason && (
-                  <p className="rounded-lg bg-amber-500/20 px-4 py-2 text-sm text-amber-200">
+                  <p className="rounded-xl bg-amber-400/20 px-4 py-2 text-sm text-amber-200 ring-1 ring-amber-300/30">
                     {readiness.reason}
                   </p>
                 )}
@@ -512,16 +530,16 @@ export function LuckyDrawPage() {
             {canManage ? (
               <Button
                 size="lg"
-                className="h-14 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 px-10 text-lg font-bold text-slate-950 shadow-lg hover:from-amber-300 hover:to-orange-400"
+                className="h-14 rounded-2xl bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-400 px-10 text-lg font-extrabold text-slate-950 shadow-xl shadow-amber-500/30 hover:from-amber-200 hover:via-yellow-300 hover:to-orange-300"
                 disabled={isDrawing || !readiness.canDraw}
                 loading={isDrawing}
                 onClick={() => setConfirmOpen(true)}
               >
                 <Sparkles className="h-5 w-5" />
-                {result ? 'สุ่มรอบถัดไป' : 'เริ่มสุ่มผู้โชคดี'}
+                {result ? 'สุ่มรอบถัดไป 🎲' : 'เริ่มสุ่มผู้โชคดี 🎉'}
               </Button>
             ) : (
-              <p className="rounded-xl bg-white/10 px-4 py-2 text-sm text-indigo-200">
+              <p className="rounded-2xl bg-white/10 px-4 py-2 text-sm text-pink-100">
                 คุณอยู่ในโหมดดูผลเท่านั้น (เฉพาะ Admin หรือ Staff ที่ได้รับมอบหมายจึงจะกดสุ่มได้)
               </p>
             )}
@@ -529,13 +547,13 @@ export function LuckyDrawPage() {
         </div>
       </div>
 
-      {/* Confirmation Dialog before executing draw */}
+      {/* Confirmation Dialog */}
       <ConfirmDialog
         open={confirmOpen}
         onClose={() => setConfirmOpen(false)}
         onConfirm={handleConfirmDraw}
         variant="primary"
-        title="ยืนยันการเริ่มสุ่มรายชื่อผู้โชคดี"
+        title="ยืนยันการเริ่มสุ่มรายชื่อผู้โชคดี 🎉"
         description={`กิจกรรม: ${selectedEvent?.name ?? '-'} | รางวัล: ${selectedCategory?.name ?? '-'} | จำนวนผู้ได้รับรางวัล: ${drawCount} ท่าน จากผู้มีสิทธิ์ปัจจุบัน ${eligibleCount} ท่าน ระบบจะบันทึกผลและปรับสถานะสิทธิ์ตามกติกาทันที`}
         confirmLabel="ยืนยันเริ่มสุ่มทันที"
       />

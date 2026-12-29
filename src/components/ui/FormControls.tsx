@@ -12,6 +12,9 @@ interface BaseFieldProps {
   hint?: string
 }
 
+const fieldBaseClass =
+  'block w-full rounded-xl border border-violet-200/90 bg-white/95 px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 transition-colors focus:border-fuchsia-400 focus:outline-none focus:ring-3 focus:ring-fuchsia-400/20 disabled:bg-slate-100/80 disabled:text-slate-500'
+
 export const Input = forwardRef<
   HTMLInputElement,
   InputHTMLAttributes<HTMLInputElement> & BaseFieldProps
@@ -22,15 +25,15 @@ export const Input = forwardRef<
       {label && (
         <label htmlFor={inputId} className="block text-sm font-medium text-slate-700">
           {label}
-          {props.required && <span className="ml-0.5 text-rose-500">*</span>}
+          {props.required && <span className="ml-0.5 text-pink-500">*</span>}
         </label>
       )}
       <input
         ref={ref}
         id={inputId}
         className={cn(
-          'block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-100 disabled:text-slate-500',
-          error && 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/20',
+          fieldBaseClass,
+          error && 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20',
           className
         )}
         {...props}
@@ -52,15 +55,15 @@ export const Select = forwardRef<
       {label && (
         <label htmlFor={selectId} className="block text-sm font-medium text-slate-700">
           {label}
-          {props.required && <span className="ml-0.5 text-rose-500">*</span>}
+          {props.required && <span className="ml-0.5 text-pink-500">*</span>}
         </label>
       )}
       <select
         ref={ref}
         id={selectId}
         className={cn(
-          'block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-100 disabled:text-slate-500',
-          error && 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/20',
+          fieldBaseClass,
+          error && 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20',
           className
         )}
         {...props}
@@ -84,15 +87,15 @@ export const Textarea = forwardRef<
       {label && (
         <label htmlFor={areaId} className="block text-sm font-medium text-slate-700">
           {label}
-          {props.required && <span className="ml-0.5 text-rose-500">*</span>}
+          {props.required && <span className="ml-0.5 text-pink-500">*</span>}
         </label>
       )}
       <textarea
         ref={ref}
         id={areaId}
         className={cn(
-          'block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-100 disabled:text-slate-500',
-          error && 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/20',
+          fieldBaseClass,
+          error && 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20',
           className
         )}
         {...props}

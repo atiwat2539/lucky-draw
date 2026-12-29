@@ -6,8 +6,10 @@ import {
   CheckCircle2,
   Gift,
   History,
+  PartyPopper,
   Radio,
   Sparkles,
+  Trophy,
   Users,
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
@@ -201,57 +203,74 @@ export function DashboardPage() {
       label: 'กิจกรรมทั้งหมด',
       value: stats.totalEvents,
       icon: CalendarDays,
-      color: 'bg-indigo-50 text-indigo-600',
+      gradient: 'from-violet-500 to-indigo-500',
+      bgTint: 'from-violet-50/90 to-white',
     },
     {
       label: 'ผู้เข้าร่วมทั้งหมด',
       value: stats.totalParticipants,
       icon: Users,
-      color: 'bg-sky-50 text-sky-600',
+      gradient: 'from-sky-400 to-blue-500',
+      bgTint: 'from-sky-50/90 to-white',
     },
     {
       label: 'ผู้มีสิทธิ์ลุ้นรางวัล',
       value: stats.eligibleParticipants,
       icon: CheckCircle2,
-      color: 'bg-emerald-50 text-emerald-600',
+      gradient: 'from-emerald-400 to-teal-500',
+      bgTint: 'from-emerald-50/90 to-white',
     },
     {
       label: 'ผู้ได้รับรางวัลแล้ว',
       value: stats.totalWinners,
       icon: Award,
-      color: 'bg-amber-50 text-amber-600',
+      gradient: 'from-amber-400 to-orange-500',
+      bgTint: 'from-amber-50/90 to-white',
     },
     {
       label: 'ประเภทรางวัลทั้งหมด',
       value: stats.totalPrizeCategories,
       icon: Gift,
-      color: 'bg-violet-50 text-violet-600',
+      gradient: 'from-fuchsia-500 to-pink-500',
+      bgTint: 'from-fuchsia-50/90 to-white',
     },
     {
       label: 'รอบการสุ่มที่สำเร็จ',
       value: stats.totalDrawSessions,
       icon: History,
-      color: 'bg-rose-50 text-rose-600',
+      gradient: 'from-rose-400 to-pink-600',
+      bgTint: 'from-rose-50/90 to-white',
     },
   ]
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">แดชบอร์ดภาพรวม</h1>
-          <p className="mt-0.5 text-sm text-slate-500">
-            สรุปข้อมูลกิจกรรม รายชื่อผู้มีสิทธิ์ และผลการสุ่มรางวัลแบบเรียลไทม์
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Badge variant={realtimeConnected ? 'success' : 'default'}>
-            <Radio className="mr-1 h-3 w-3" />
-            {realtimeConnected ? 'Realtime เชื่อมต่อแล้ว' : 'กำลังเชื่อมต่อ Realtime'}
-          </Badge>
+      {/* Playful Welcome Hero Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 p-6 text-white shadow-lg shadow-fuchsia-500/20 sm:p-7">
+        <div className="pointer-events-none absolute -top-12 -right-12 h-48 w-48 rounded-full bg-white/15 blur-2xl" />
+        <div className="pointer-events-none absolute -bottom-16 left-1/3 h-44 w-44 rounded-full bg-amber-300/20 blur-2xl" />
+
+        <div className="relative flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-xs font-medium backdrop-blur-xs">
+              <Radio className={`h-3 w-3 ${realtimeConnected ? 'text-emerald-300' : 'text-amber-200'}`} />
+              {realtimeConnected ? 'อัปเดตสดแบบ Realtime' : 'กำลังเชื่อมต่อ Realtime...'}
+            </div>
+            <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
+              แดชบอร์ดภาพรวม
+              <PartyPopper className="animate-wiggle h-7 w-7 text-amber-300" />
+            </h1>
+            <p className="text-sm text-white/85">
+              ติดตามกิจกรรม รายชื่อผู้มีสิทธิ์ และรายชื่อผู้โชคดีทั้งหมดได้ในที่เดียว
+            </p>
+          </div>
+
           <Link to="/lucky-draw">
-            <Button>
-              <Sparkles className="h-4 w-4" />
+            <Button
+              size="lg"
+              className="bg-white text-fuchsia-700 shadow-lg hover:bg-amber-50 hover:text-fuchsia-800"
+            >
+              <Sparkles className="h-5 w-5 text-amber-500" />
               ไปหน้าสุ่มผู้โชคดี
             </Button>
           </Link>
@@ -263,15 +282,20 @@ export function DashboardPage() {
         {statCards.map((item) => {
           const Icon = item.icon
           return (
-            <Card key={item.label} className="p-5">
+            <Card
+              key={item.label}
+              className={`group bg-gradient-to-br ${item.bgTint} p-5 transition-transform duration-200 hover:-translate-y-0.5`}
+            >
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs font-medium text-slate-500">{item.label}</p>
-                  <p className="mt-1.5 text-3xl font-bold text-slate-900">
+                  <p className="mt-1.5 text-3xl font-extrabold text-slate-800">
                     {formatNumber(item.value)}
                   </p>
                 </div>
-                <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${item.color}`}>
+                <div
+                  className={`flex h-13 w-13 items-center justify-center rounded-2xl bg-gradient-to-br ${item.gradient} text-white shadow-md transition-transform duration-200 group-hover:scale-110 group-hover:rotate-3`}
+                >
                   <Icon className="h-6 w-6" />
                 </div>
               </div>
@@ -284,8 +308,13 @@ export function DashboardPage() {
         {/* Active Events */}
         <Card className="p-5">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-900">กิจกรรมที่กำลังดำเนินการ</h2>
-            <Link to="/events" className="text-xs font-medium text-indigo-600 hover:text-indigo-700">
+            <h2 className="flex items-center gap-2 text-base font-bold text-slate-800">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl bg-violet-100 text-violet-600">
+                <CalendarDays className="h-4 w-4" />
+              </span>
+              กิจกรรมที่กำลังดำเนินการ
+            </h2>
+            <Link to="/events" className="text-xs font-semibold text-fuchsia-600 hover:text-fuchsia-700">
               ดูทั้งหมด →
             </Link>
           </div>
@@ -299,14 +328,16 @@ export function DashboardPage() {
               {stats.activeEvents.map((ev) => (
                 <div
                   key={ev.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-violet-100 bg-gradient-to-r from-violet-50/60 to-pink-50/40 p-4 transition-all hover:border-violet-200"
                 >
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-indigo-600">{ev.event_code}</span>
+                      <span className="rounded-lg bg-white px-2 py-0.5 font-mono text-xs font-semibold text-violet-600 shadow-2xs">
+                        {ev.event_code}
+                      </span>
                       <Badge variant="success">Active</Badge>
                     </div>
-                    <p className="mt-1 font-semibold text-slate-900">{ev.name}</p>
+                    <p className="mt-1.5 font-semibold text-slate-800">{ev.name}</p>
                     <p className="text-xs text-slate-500">
                       เริ่ม: {formatDateTime(ev.start_at, settings.general.timezone)}
                     </p>
@@ -326,8 +357,13 @@ export function DashboardPage() {
         {/* Recent Winners */}
         <Card className="p-5">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-900">รายชื่อผู้โชคดีล่าสุด</h2>
-            <Link to="/history" className="text-xs font-medium text-indigo-600 hover:text-indigo-700">
+            <h2 className="flex items-center gap-2 text-base font-bold text-slate-800">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl bg-amber-100 text-amber-600">
+                <Trophy className="h-4 w-4" />
+              </span>
+              รายชื่อผู้โชคดีล่าสุด
+            </h2>
+            <Link to="/history" className="text-xs font-semibold text-fuchsia-600 hover:text-fuchsia-700">
               ประวัติทั้งหมด →
             </Link>
           </div>
@@ -337,21 +373,26 @@ export function DashboardPage() {
               description="เมื่อดำเนินการสุ่ม รายชื่อผู้โชคดีจะแสดงที่นี่ทันทีแบบเรียลไทม์"
             />
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-violet-50">
               {stats.recentWinners.map((w) => (
                 <div key={w.id} className="flex items-center justify-between gap-3 py-3">
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold text-slate-900">
-                      {w.participant_name}
-                      {w.participant_code && (
-                        <span className="ml-2 text-xs font-normal text-slate-500">
-                          ({w.participant_code})
-                        </span>
-                      )}
-                    </p>
-                    <p className="truncate text-xs text-slate-500">
-                      {w.prize_name} • {w.event_name}
-                    </p>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-orange-400 text-white shadow-xs">
+                      <Award className="h-4.5 w-4.5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-slate-800">
+                        {w.participant_name}
+                        {w.participant_code && (
+                          <span className="ml-2 text-xs font-normal text-slate-400">
+                            ({w.participant_code})
+                          </span>
+                        )}
+                      </p>
+                      <p className="truncate text-xs text-slate-500">
+                        🎁 {w.prize_name} • {w.event_name}
+                      </p>
+                    </div>
                   </div>
                   <span className="shrink-0 text-xs text-slate-400">
                     {formatDateTime(w.created_at, settings.general.timezone)}
@@ -365,7 +406,10 @@ export function DashboardPage() {
 
       {/* Category Statistics */}
       <Card className="p-5">
-        <h2 className="mb-4 text-base font-semibold text-slate-900">
+        <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-slate-800">
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl bg-pink-100 text-pink-600">
+            <Gift className="h-4 w-4" />
+          </span>
           สถิติการสุ่มแยกตามกิจกรรมและประเภทรางวัล
         </h2>
         {stats.categoryBreakdown.length === 0 ? (
@@ -381,19 +425,22 @@ export function DashboardPage() {
                 item.targetCount > 0 ? Math.round((item.winnerCount / item.targetCount) * 100) : 0
               )
               return (
-                <div key={`${item.categoryName}-${idx}`} className="rounded-xl border border-slate-100 p-3.5">
+                <div
+                  key={`${item.categoryName}-${idx}`}
+                  className="rounded-2xl border border-violet-100/80 bg-violet-50/30 p-4"
+                >
                   <div className="flex items-center justify-between text-sm">
                     <div className="min-w-0">
-                      <p className="truncate font-medium text-slate-900">{item.categoryName}</p>
+                      <p className="truncate font-semibold text-slate-800">{item.categoryName}</p>
                       <p className="truncate text-xs text-slate-500">{item.eventName}</p>
                     </div>
-                    <span className="ml-3 shrink-0 font-semibold text-indigo-600">
+                    <span className="ml-3 shrink-0 rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-fuchsia-600 shadow-2xs ring-1 ring-fuchsia-100">
                       {item.winnerCount} / {item.targetCount} คน
                     </span>
                   </div>
-                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
+                  <div className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-violet-100/80">
                     <div
-                      className="h-full rounded-full bg-indigo-600 transition-all"
+                      className="h-full rounded-full bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 transition-all duration-500"
                       style={{ width: `${pct}%` }}
                     />
                   </div>

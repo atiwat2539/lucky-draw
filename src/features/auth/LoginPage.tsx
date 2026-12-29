@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
-import { AlertTriangle, KeyRound, Lock, Mail } from 'lucide-react'
+import { AlertTriangle, KeyRound, Lock, Mail, Sparkles } from 'lucide-react'
 import { useAuth } from './AuthContext'
 import { isSupabaseConfigured } from '@/lib/supabase'
 import { Input } from '@/components/ui/FormControls'
@@ -42,7 +42,7 @@ export function LoginPage() {
       toast.error(getFriendlyErrorMessage(error))
       return
     }
-    toast.success('เข้าสู่ระบบสำเร็จ')
+    toast.success('เข้าสู่ระบบสำเร็จ ยินดีต้อนรับครับ ✨')
   }
 
   const handleForgotPassword = async (e: React.FormEvent) => {
@@ -66,47 +66,57 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-4">
-      <div className="w-full max-w-md space-y-5">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-rose-100 via-violet-100 to-sky-100 p-4">
+      {/* Decorative Pastel Floating Orbs */}
+      <div className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-pink-300/40 blur-3xl" />
+      <div className="pointer-events-none absolute top-1/3 -right-24 h-96 w-96 rounded-full bg-violet-300/40 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 left-1/3 h-80 w-80 rounded-full bg-sky-300/40 blur-3xl" />
+
+      <div className="relative z-10 w-full max-w-md space-y-6">
         <div className="text-center">
-          <img
-            src="/logo.svg"
-            alt="Lucky Draw Logo"
-            className="mx-auto h-14 w-14 rounded-2xl shadow-lg"
-          />
-          <h1 className="mt-4 text-2xl font-bold text-white">
-            Lucky Draw Management System
+          <div className="animate-float-slow mx-auto inline-block">
+            <img
+              src="/logo.svg"
+              alt="Lucky Draw Logo"
+              className="mx-auto h-18 w-18 rounded-3xl shadow-xl shadow-fuchsia-500/25 ring-4 ring-white/80"
+            />
+          </div>
+          <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3.5 py-1 text-xs font-semibold text-fuchsia-600 shadow-xs ring-1 ring-fuchsia-200/70">
+            <Sparkles className="h-3.5 w-3.5" />
+            Lucky Draw System
+          </div>
+          <h1 className="mt-2 bg-gradient-to-r from-violet-700 via-fuchsia-600 to-pink-600 bg-clip-text text-2xl font-extrabold text-transparent sm:text-3xl">
+            ระบบสุ่มรายชื่อผู้โชคดี
           </h1>
-          <p className="mt-1 text-sm text-indigo-200">
-            ระบบบริหารจัดการและสุ่มรายชื่อผู้โชคดี
+          <p className="mt-1 text-sm text-slate-600">
+            บริหารกิจกรรมและสุ่มของรางวัลอย่างโปร่งใส สนุก และทันสมัย
           </p>
         </div>
 
         {!isSupabaseConfigured && (
-          <div className="rounded-2xl border border-amber-400/40 bg-amber-950/60 p-4 text-sm text-amber-100">
+          <div className="rounded-2xl border border-amber-300 bg-amber-50/90 p-4 text-sm text-amber-900 shadow-xs">
             <div className="flex items-start gap-2.5">
-              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
               <div className="space-y-1">
                 <p className="font-semibold">ยังไม่ได้ตั้งค่าการเชื่อมต่อ Supabase</p>
-                <p className="text-xs leading-relaxed text-amber-200/90">
-                  กรุณาคัดลอกไฟล์ <code className="rounded bg-black/30 px-1">.env.example</code>{' '}
-                  เป็น <code className="rounded bg-black/30 px-1">.env.local</code> แล้วระบุ{' '}
-                  <code className="rounded bg-black/30 px-1">VITE_SUPABASE_URL</code> และ{' '}
-                  <code className="rounded bg-black/30 px-1">VITE_SUPABASE_ANON_KEY</code>{' '}
-                  จากนั้นรัน <code className="rounded bg-black/30 px-1">npm run dev</code> ใหม่
+                <p className="text-xs leading-relaxed text-amber-800">
+                  กรุณาคัดลอกไฟล์ <code className="rounded bg-amber-200/60 px-1">.env.example</code>{' '}
+                  เป็น <code className="rounded bg-amber-200/60 px-1">.env.local</code> แล้วระบุ{' '}
+                  <code className="rounded bg-amber-200/60 px-1">VITE_SUPABASE_URL</code> และ{' '}
+                  <code className="rounded bg-amber-200/60 px-1">VITE_SUPABASE_ANON_KEY</code>
                 </p>
               </div>
             </div>
           </div>
         )}
 
-        <div className="rounded-2xl border border-white/10 bg-white p-6 shadow-2xl sm:p-8">
+        <div className="rounded-3xl border border-white/80 bg-white/85 p-6 shadow-xl shadow-violet-500/10 backdrop-blur-xl sm:p-8">
           {mode === 'login' ? (
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div>
-                <h2 className="text-lg font-semibold text-slate-900">เข้าสู่ระบบ</h2>
+                <h2 className="text-lg font-bold text-slate-800">เข้าสู่ระบบ ✨</h2>
                 <p className="text-xs text-slate-500">
-                  ใช้บัญชีที่ได้รับมอบหมายจากผู้ดูแลระบบเพื่อเข้าจัดการกิจกรรม
+                  กรอกอีเมลและรหัสผ่านที่ได้รับจากผู้ดูแลระบบเพื่อเริ่มต้นใช้งาน
                 </p>
               </div>
 
@@ -143,7 +153,7 @@ export function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setMode('forgot')}
-                  className="cursor-pointer text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                  className="cursor-pointer text-xs font-medium text-fuchsia-600 hover:text-fuchsia-700"
                 >
                   ลืมรหัสผ่าน? ส่งลิงก์รีเซ็ตรหัสผ่าน
                 </button>
@@ -152,7 +162,7 @@ export function LoginPage() {
           ) : (
             <form onSubmit={handleForgotPassword} className="space-y-4">
               <div>
-                <h2 className="text-lg font-semibold text-slate-900">รีเซ็ตรหัสผ่าน</h2>
+                <h2 className="text-lg font-bold text-slate-800">รีเซ็ตรหัสผ่าน 🔑</h2>
                 <p className="text-xs text-slate-500">
                   กรอกอีเมลที่ใช้ลงทะเบียน ระบบจะส่งลิงก์สำหรับตั้งรหัสผ่านใหม่
                 </p>
@@ -181,7 +191,7 @@ export function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setMode('login')}
-                  className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900"
+                  className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-slate-600 hover:text-violet-700"
                 >
                   <KeyRound className="h-3.5 w-3.5" />
                   กลับไปหน้าเข้าสู่ระบบ
