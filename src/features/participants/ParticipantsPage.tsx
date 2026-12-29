@@ -28,7 +28,7 @@ import {
   exportRowsToExcel,
   formatParticipantForExport,
 } from '@/utils/excel'
-import { formatDateTime, getFriendlyErrorMessage } from '@/utils/format'
+import { formatDateTime, getFriendlyErrorMessage, sortEventsByCode } from '@/utils/format'
 import type { AttendanceStatus, EventRecord, Participant } from '@/types/database'
 import { ImportExcelModal } from './ImportExcelModal'
 import { EditableTableModal } from './EditableTableModal'
@@ -112,7 +112,7 @@ export function ParticipantsPage() {
         .from('events')
         .select('*')
         .order('created_at', { ascending: false })
-      const list = (data as EventRecord[]) ?? []
+      const list = sortEventsByCode((data as EventRecord[]) ?? [])
       setEvents(list)
       if (list.length > 0) {
         const defaultEv =

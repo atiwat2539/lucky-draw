@@ -10,7 +10,7 @@ import { Input, Select, Textarea } from '@/components/ui/FormControls'
 import { Modal } from '@/components/ui/Modal'
 import { EmptyState, LoadingSpinner } from '@/components/feedback/States'
 import { exportRowsToCsv, exportRowsToExcel } from '@/utils/excel'
-import { formatDateTime, getFriendlyErrorMessage } from '@/utils/format'
+import { formatDateTime, getFriendlyErrorMessage, sortEventsByCode } from '@/utils/format'
 import type { AuditLog, DrawSession, EventRecord } from '@/types/database'
 
 export function DrawHistoryPage() {
@@ -60,7 +60,7 @@ export function DrawHistoryPage() {
       ])
 
       if (sessErr) throw sessErr
-      setEvents((evData as EventRecord[]) ?? [])
+      setEvents(sortEventsByCode((evData as EventRecord[]) ?? []))
       setSessions((sessData as unknown as DrawSession[]) ?? [])
 
       if (isAdmin) {

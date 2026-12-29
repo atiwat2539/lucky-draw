@@ -26,7 +26,7 @@ import { ConfettiBurst } from '@/components/ui/ConfettiBurst'
 import { FestiveBackdrop } from '@/components/ui/FestiveBackdrop'
 import { LoadingSpinner } from '@/components/feedback/States'
 import { evaluateDrawReadiness, REPEAT_POLICY_LABELS } from '@/utils/drawRules'
-import { formatDateTime, getFriendlyErrorMessage } from '@/utils/format'
+import { formatDateTime, getFriendlyErrorMessage, sortEventsByCode } from '@/utils/format'
 import type {
   EventRecord,
   ExecuteDrawResult,
@@ -112,7 +112,7 @@ export function LuckyDrawPage() {
         .from('events')
         .select('*')
         .order('created_at', { ascending: false })
-      const list = (data as EventRecord[]) ?? []
+      const list = sortEventsByCode((data as EventRecord[]) ?? [])
       setEvents(list)
 
       const paramEventId = searchParams.get('eventId')

@@ -52,6 +52,15 @@ export function formatNumber(n: number | null | undefined): string {
 }
 
 /**
+ * Natural ascending sort by event_code (e.g. GIFT-01, GIFT-02, ..., GIFT-10).
+ */
+export function sortEventsByCode<T extends { event_code: string }>(events: T[]): T[] {
+  return [...events].sort((a, b) =>
+    a.event_code.localeCompare(b.event_code, undefined, { numeric: true, sensitivity: 'base' })
+  )
+}
+
+/**
  * Translates raw Supabase/PostgreSQL error objects into user-friendly Thai messages
  * without exposing stack traces or internal SQL details.
  */

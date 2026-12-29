@@ -12,7 +12,7 @@ import {
   exportRowsToExcel,
   formatParticipantForExport,
 } from '@/utils/excel'
-import { formatDateTime, formatNumber, getFriendlyErrorMessage } from '@/utils/format'
+import { formatDateTime, formatNumber, getFriendlyErrorMessage, sortEventsByCode } from '@/utils/format'
 import type { DrawSession, EventRecord, Participant, PrizeCategory } from '@/types/database'
 
 type ReportType =
@@ -70,7 +70,7 @@ export function ReportsPage() {
             )
             .order('drawn_at', { ascending: false }),
         ])
-      setEvents((evData as EventRecord[]) ?? [])
+      setEvents(sortEventsByCode((evData as EventRecord[]) ?? []))
       setParticipants((pData as Participant[]) ?? [])
       setCategories((cData as PrizeCategory[]) ?? [])
       setSessions((sData as unknown as DrawSession[]) ?? [])

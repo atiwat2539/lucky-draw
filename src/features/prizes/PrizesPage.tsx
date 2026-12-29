@@ -24,7 +24,7 @@ import { Input, Select, Textarea } from '@/components/ui/FormControls'
 import { ConfirmDialog, Modal } from '@/components/ui/Modal'
 import { EmptyState, LoadingSpinner } from '@/components/feedback/States'
 import { REPEAT_POLICY_LABELS } from '@/utils/drawRules'
-import { getFriendlyErrorMessage } from '@/utils/format'
+import { getFriendlyErrorMessage, sortEventsByCode } from '@/utils/format'
 import type { EventRecord, PrizeCategory, PrizeItem, PrizeItemStatus } from '@/types/database'
 
 const PRIZE_ICONS = ['🎁', '🏆', '💰', '📱', '💻', '⌚', '🎧', '☕', '✈️', '🎟️', '🧸', '🎄']
@@ -155,7 +155,7 @@ export function PrizesPage() {
         .from('events')
         .select('*')
         .order('created_at', { ascending: false })
-      const list = (data as EventRecord[]) ?? []
+      const list = sortEventsByCode((data as EventRecord[]) ?? [])
       setEvents(list)
       if (list.length > 0) {
         const defaultEv =
