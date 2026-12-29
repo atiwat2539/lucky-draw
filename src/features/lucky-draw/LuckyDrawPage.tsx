@@ -119,8 +119,11 @@ export function LuckyDrawPage() {
       if (paramEventId && list.some((e) => e.id === paramEventId)) {
         setSelectedEventId(paramEventId)
       } else if (list.length > 0) {
-        const active = list.find((e) => e.status === 'active') ?? list[0]
-        setSelectedEventId(active.id)
+        const defaultEv =
+          list.find((e) => e.event_code.trim().toUpperCase() === 'GIFT-01') ??
+          list.find((e) => e.status === 'active') ??
+          list[0]
+        setSelectedEventId(defaultEv.id)
       } else {
         setLoading(false)
       }

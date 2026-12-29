@@ -158,8 +158,11 @@ export function PrizesPage() {
       const list = (data as EventRecord[]) ?? []
       setEvents(list)
       if (list.length > 0) {
-        const active = list.find((e) => e.status === 'active') ?? list[0]
-        setSelectedEventId(active.id)
+        const defaultEv =
+          list.find((e) => e.event_code.trim().toUpperCase() === 'GIFT-01') ??
+          list.find((e) => e.status === 'active') ??
+          list[0]
+        setSelectedEventId(defaultEv.id)
       } else {
         setLoading(false)
       }
