@@ -137,11 +137,8 @@ export function LoginPage() {
             🎄 Merry Christmas & Happy New Year ✨
           </div>
           <h1 className="mt-2 bg-gradient-to-r from-[#2D6A4F] via-[#5A74A6] to-[#C85A66] bg-clip-text text-2xl font-extrabold text-transparent sm:text-3xl">
-            ระบบสุ่มรายชื่อผู้โชคดี
+            CMUL Lucky Draw
           </h1>
-          <p className="mt-1 text-sm text-[#4D4861]">
-            บริหารกิจกรรมและสุ่มของรางวัลอย่างโปร่งใส นุ่มนวล และทันสมัย
-          </p>
         </div>
 
         {!isSupabaseConfigured && (
