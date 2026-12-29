@@ -86,5 +86,23 @@ describe('Excel import utilities', () => {
     )
     expect(exported.อีเมล).toBe('so***@example.test')
     expect(exported.เบอร์โทรศัพท์).toBe('081-***-678')
+    expect(exported.สถานะผลการสุ่ม).toBe('ยังไม่ได้ยืนยันผล')
+  })
+
+  it('includes confirmed draw status and prize name when winInfo is provided', () => {
+    const exported = formatParticipantForExport(
+      {
+        participant_code: 'EMP-002',
+        full_name: 'สมหญิง โชคดี',
+        department: 'HR',
+        attendance_status: 'checked_in',
+        is_eligible: false,
+      },
+      false,
+      { confirmed: true, prizeNames: 'รางวัลที่ 1', drawnAt: '29 ธ.ค. 2569 10:00' }
+    )
+    expect(exported.สถานะการเข้าร่วม).toBe('ยืนยันเข้าร่วมแล้ว')
+    expect(exported.สถานะผลการสุ่ม).toBe('ยืนยันผลแล้ว')
+    expect(exported.รางวัลที่ได้รับ).toBe('รางวัลที่ 1')
   })
 })

@@ -64,6 +64,9 @@ export function ParticipantsPage() {
   const [events, setEvents] = useState<EventRecord[]>([])
   const [selectedEventId, setSelectedEventId] = useState('')
   const [participants, setParticipants] = useState<Participant[]>([])
+  const [winInfoByParticipant, setWinInfoByParticipant] = useState<
+    Map<string, { confirmed: boolean; prizeNames: string; drawnAt: string }>
+  >(new Map())
   const [loading, setLoading] = useState(true)
 
   const [deptFilter, setDeptFilter] = useState('all')
@@ -124,24 +127,75 @@ export function ParticipantsPage() {
   const fetchParticipants = useCallback(async () => {
     if (!selectedEventId) {
       setParticipants([])
+      setWinInfoByParticipant(new Map())
       setLoading(false)
       return
     }
     setLoading(true)
     try {
-      const { data, error } = await supabase
-        .from('participants')
-        .select('*')
-        .eq('event_id', selectedEventId)
-        .order('created_at', { ascending: false })
+      const [{ data, error }, { data: winnersData }] = await Promise.all([
+        supabase
+          .from('participants')
+          .select('*')
+          .eq('event_id', selectedEventId)
+          .order('created_at', { ascending: false }),
+        supabase
+          .from('draw_winners')
+          .select(
+            `
+            participant_id,
+            created_at,
+            is_active,
+            prize_category:prize_categories(name),
+            session:draw_sessions(status, drawn_at)
+          `
+          )
+          .eq('event_id', selectedEventId)
+          .eq('is_active', true),
+      ])
       if (error) throw error
       setParticipants((data as Participant[]) ?? [])
+
+      type WinnerLookupRow = {
+        participant_id: string
+        created_at: string
+        is_active: boolean
+        prize_category: { name: string } | null
+        session: { status: string; drawn_at: string } | null
+      }
+
+      const infoMap = new Map<string, { prizes: string[]; latestDrawnAt: string }>()
+      for (const row of (winnersData as unknown as WinnerLookupRow[]) ?? []) {
+        if (row.session && row.session.status !== 'completed') continue
+        const cur = infoMap.get(row.participant_id) ?? { prizes: [], latestDrawnAt: '' }
+        if (row.prize_category?.name) {
+          cur.prizes.push(row.prize_category.name)
+        }
+        const dt = row.session?.drawn_at ?? row.created_at
+        if (!cur.latestDrawnAt || dt > cur.latestDrawnAt) {
+          cur.latestDrawnAt = dt
+        }
+        infoMap.set(row.participant_id, cur)
+      }
+
+      const formattedMap = new Map<
+        string,
+        { confirmed: boolean; prizeNames: string; drawnAt: string }
+      >()
+      for (const [pid, val] of infoMap.entries()) {
+        formattedMap.set(pid, {
+          confirmed: true,
+          prizeNames: val.prizes.join(', '),
+          drawnAt: formatDateTime(val.latestDrawnAt, settings.general.timezone),
+        })
+      }
+      setWinInfoByParticipant(formattedMap)
     } catch (err) {
       toast.error(getFriendlyErrorMessage(err))
     } finally {
       setLoading(false)
     }
-  }, [selectedEventId])
+  }, [selectedEventId, settings.general.timezone])
 
   useEffect(() => {
     void fetchParticipants()
@@ -268,20 +322,26 @@ export function ParticipantsPage() {
     }
   }
 
+  const buildAllStatusExportRows = () =>
+    participants.map((p, idx) => ({
+      ลำดับ: idx + 1,
+      ...formatParticipantForExport(
+        p,
+        settings.privacy.maskSensitiveInExport,
+        winInfoByParticipant.get(p.id) ?? { confirmed: false }
+      ),
+    }))
+
   const handleExportExcel = () => {
-    const rows = filteredParticipants.map((p) =>
-      formatParticipantForExport(p, settings.privacy.maskSensitiveInExport)
-    )
-    exportRowsToExcel(rows, `participants-${selectedEvent?.event_code ?? 'export'}.xlsx`)
-    toast.success('ส่งออกไฟล์ Excel เรียบร้อยแล้ว')
+    const rows = buildAllStatusExportRows()
+    exportRowsToExcel(rows, `participants-all-status-${selectedEvent?.event_code ?? 'export'}.xlsx`)
+    toast.success(`ส่งออกรายชื่อทั้งหมด ${rows.length} รายการ (ครบทุกสถานะ) เป็น Excel แล้ว`)
   }
 
   const handleExportCsv = () => {
-    const rows = filteredParticipants.map((p) =>
-      formatParticipantForExport(p, settings.privacy.maskSensitiveInExport)
-    )
-    exportRowsToCsv(rows, `participants-${selectedEvent?.event_code ?? 'export'}.csv`)
-    toast.success('ส่งออกไฟล์ CSV เรียบร้อยแล้ว')
+    const rows = buildAllStatusExportRows()
+    exportRowsToCsv(rows, `participants-all-status-${selectedEvent?.event_code ?? 'export'}.csv`)
+    toast.success(`ส่งออกรายชื่อทั้งหมด ${rows.length} รายการ (ครบทุกสถานะ) เป็น CSV แล้ว`)
   }
 
   const columns = useMemo<ColumnDef<Participant, unknown>[]>(
@@ -389,19 +449,19 @@ export function ParticipantsPage() {
             variant="outline"
             size="sm"
             onClick={handleExportExcel}
-            disabled={filteredParticipants.length === 0}
+            disabled={participants.length === 0}
           >
             <Download className="h-4 w-4" />
-            Export Excel
+            Export Excel (ทุกสถานะ)
           </Button>
           <Button
             variant="outline"
             size="sm"
             onClick={handleExportCsv}
-            disabled={filteredParticipants.length === 0}
+            disabled={participants.length === 0}
           >
             <Download className="h-4 w-4" />
-            Export CSV
+            Export CSV (ทุกสถานะ)
           </Button>
           {canManage && selectedEventId && (
             <>

@@ -24,7 +24,7 @@ type ReportType =
   | 'department_stats'
 
 const REPORT_OPTIONS: Array<{ value: ReportType; label: string }> = [
-  { value: 'all_participants', label: '1. รายชื่อผู้เข้าร่วมทั้งหมด' },
+  { value: 'all_participants', label: '1. รายชื่อผู้เข้าร่วมทั้งหมด (ทุกสถานะ — ยืนยันผลแล้วและยังไม่ได้ยืนยันผล)' },
   { value: 'eligible_remaining', label: '2. รายชื่อผู้มีสิทธิ์คงเหลือ' },
   { value: 'winners_by_category', label: '3. รายชื่อผู้ได้รับรางวัลแยกตามประเภท' },
   { value: 'event_summary', label: '4. สรุปผลการจับรางวัลแต่ละกิจกรรม' },
@@ -111,8 +111,27 @@ export function ReportsPage() {
     const mask = settings.privacy.maskSensitiveInExport
 
     switch (reportType) {
-      case 'all_participants':
-        return filteredParticipants.map((p) => formatParticipantForExport(p, mask))
+      case 'all_participants': {
+        const winMap = new Map<string, { prizes: string[]; drawnAt: string }>()
+        for (const s of sessions) {
+          if (s.status !== 'completed') continue
+          for (const w of s.winners ?? []) {
+            if (!w.is_active) continue
+            const cur = winMap.get(w.participant_id) ?? { prizes: [], drawnAt: '' }
+            if (s.prize_category?.name) cur.prizes.push(s.prize_category.name)
+            if (!cur.drawnAt || s.drawn_at > cur.drawnAt) cur.drawnAt = s.drawn_at
+            winMap.set(w.participant_id, cur)
+          }
+        }
+        return filteredParticipants.map((p) => {
+          const info = winMap.get(p.id)
+          return formatParticipantForExport(p, mask, {
+            confirmed: Boolean(info),
+            prizeNames: info?.prizes.join(', '),
+            drawnAt: info?.drawnAt ? formatDateTime(info.drawnAt, tz) : undefined,
+          })
+        })
+      }
 
       case 'eligible_remaining':
         return filteredParticipants

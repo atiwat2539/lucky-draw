@@ -216,15 +216,30 @@ export function formatParticipantForExport(
     attendance_status?: string
     is_eligible?: boolean
   },
-  maskSensitive: boolean
+  maskSensitive: boolean,
+  winInfo?: {
+    confirmed: boolean
+    prizeNames?: string
+    drawnAt?: string
+  }
 ) {
+  const attendanceMap: Record<string, string> = {
+    registered: 'ลงทะเบียนแล้ว',
+    checked_in: 'ยืนยันเข้าร่วมแล้ว',
+    absent: 'ไม่มาเข้าร่วม',
+    disqualified: 'ถูกตัดสิทธิ์',
+  }
+
   return {
     รหัสผู้เข้าร่วม: p.participant_code ?? '',
     'ชื่อ-นามสกุล': p.full_name,
     'หน่วยงาน/แผนก': p.department ?? '',
     อีเมล: maskSensitive ? maskEmail(p.email) : (p.email ?? ''),
     เบอร์โทรศัพท์: maskSensitive ? maskPhone(p.phone) : (p.phone ?? ''),
-    สถานะการเข้าร่วม: p.attendance_status ?? '',
+    สถานะการเข้าร่วม: attendanceMap[p.attendance_status ?? ''] ?? (p.attendance_status ?? ''),
+    สถานะผลการสุ่ม: winInfo?.confirmed ? 'ยืนยันผลแล้ว' : 'ยังไม่ได้ยืนยันผล',
+    รางวัลที่ได้รับ: winInfo?.prizeNames || '-',
+    วันเวลาที่ยืนยันผล: winInfo?.drawnAt || '-',
     สิทธิ์ลุ้นรางวัล: p.is_eligible ? 'มีสิทธิ์' : 'ไม่มีสิทธิ์',
     หมายเหตุ: p.note ?? '',
   }
