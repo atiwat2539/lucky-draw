@@ -674,7 +674,7 @@ export function LuckyDrawPage() {
                 <div className="w-full space-y-6">
                   <div className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#F6E2A3]/35 to-[#F7CAC9]/35 px-6 py-2 text-base font-bold text-[#FFF8DC] ring-1 ring-[#F6E2A3]/60">
                     <Award className="h-5 w-5 text-[#F6E2A3]" />
-                    🎉 ขอแสดงความยินดีกับผู้โชคดี ({winnerResult.winners.length} ท่าน) 🎉
+                    🎉 ขอแสดงความยินดีกับผู้โชคดี 🎉
                   </div>
 
                   <div
