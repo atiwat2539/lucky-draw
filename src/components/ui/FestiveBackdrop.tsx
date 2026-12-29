@@ -10,12 +10,12 @@ interface Snowflake {
 }
 
 const FAIRY_BULBS = [
-  '#F6E2A3', // Champagne Gold
-  '#F7CAC9', // Rose Quartz
-  '#A7E3CE', // Pine Mint
-  '#92A8D1', // Winter Serenity
-  '#FFBE98', // Warm Peach
-  '#C5B4E3', // Frosted Lavender
+  '#E86A75', // Christmas Holly Red (Pastel)
+  '#F8D77E', // Warm Champagne Gold
+  '#6EC49B', // Christmas Pine Mint
+  '#FFFFFF', // Snow White
+  '#F4A5AE', // Berry Blush
+  '#F6C270', // Candlelight Gold
 ]
 
 export function FestiveBackdrop({

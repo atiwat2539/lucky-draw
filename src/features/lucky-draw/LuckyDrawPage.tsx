@@ -275,21 +275,21 @@ export function LuckyDrawPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#3D5278] via-[#665C8A] to-[#9E6B7B] text-white">
+      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#1B4332] via-[#264E3E] to-[#7A2E3A] text-white">
         <LoadingSpinner label="กำลังเตรียมเวทีคริสต์มาสและปีใหม่..." />
       </div>
     )
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-gradient-to-br from-[#354A6E] via-[#5E5887] to-[#96687A] text-white">
+    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-gradient-to-br from-[#1B4332] via-[#274F3E] to-[#7E2F3B] text-white">
       {/* Christmas & New Year Snowfall + Twinkling Fairy Lights */}
       <FestiveBackdrop density="festive" showLights darkMode />
 
-      {/* Ambient Pastel Holiday Glows */}
-      <div className="pointer-events-none fixed -top-32 -left-32 h-96 w-96 rounded-full bg-[#F7CAC9]/25 blur-3xl" />
-      <div className="pointer-events-none fixed top-1/3 -right-32 h-96 w-96 rounded-full bg-[#A7E3CE]/20 blur-3xl" />
-      <div className="pointer-events-none fixed -bottom-32 left-1/3 h-96 w-96 rounded-full bg-[#F6E2A3]/20 blur-3xl" />
+      {/* Ambient Christmas Pine, Berry Red & Warm Gold Glows */}
+      <div className="pointer-events-none fixed -top-32 -left-32 h-96 w-96 rounded-full bg-[#E86A75]/25 blur-3xl" />
+      <div className="pointer-events-none fixed top-1/3 -right-32 h-96 w-96 rounded-full bg-[#6EC49B]/20 blur-3xl" />
+      <div className="pointer-events-none fixed -bottom-32 left-1/3 h-96 w-96 rounded-full bg-[#F8D77E]/25 blur-3xl" />
 
       {/* Dedicated Game Stage Floating Topbar */}
       <header className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-b border-white/15 bg-white/10 px-4 py-3 pt-5 backdrop-blur-md sm:px-8">

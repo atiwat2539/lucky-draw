@@ -67,12 +67,12 @@ export function LoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-[#FBE6E5] via-[#EAF7F1] to-[#E6EEF9] p-4">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-[#FCE4E6] via-[#FDF9EE] to-[#DFF2E7] p-4">
       <FestiveBackdrop density="festive" showLights />
-      {/* Pantone Pastel Holiday Orbs: Rose Quartz, Serenity, Pine Mint, Champagne */}
-      <div className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#F7CAC9]/55 blur-3xl" />
-      <div className="pointer-events-none absolute top-1/3 -right-24 h-96 w-96 rounded-full bg-[#92A8D1]/40 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 left-1/4 h-80 w-80 rounded-full bg-[#FFBE98]/40 blur-3xl" />
+      {/* Christmas Pastel Orbs: Holly Red, Pine Green, Warm Gold, Snow Mint */}
+      <div className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#E88C94]/45 blur-3xl" />
+      <div className="pointer-events-none absolute top-1/3 -right-24 h-96 w-96 rounded-full bg-[#7EC4A2]/40 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 left-1/4 h-80 w-80 rounded-full bg-[#F5D487]/45 blur-3xl" />
       <div className="pointer-events-none absolute right-1/4 bottom-10 h-64 w-64 rounded-full bg-[#A7E3CE]/35 blur-3xl" />
 
       <div className="relative z-10 w-full max-w-md space-y-6">

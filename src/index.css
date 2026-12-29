@@ -15,14 +15,14 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: var(--pantone-snow);
+    background-color: #FDFBF7;
     background-image:
-      radial-gradient(at 0% 0%, rgba(247, 202, 201, 0.35) 0px, transparent 48%),
-      radial-gradient(at 100% 0%, rgba(167, 227, 206, 0.34) 0px, transparent 48%),
-      radial-gradient(at 100% 100%, rgba(146, 168, 209, 0.32) 0px, transparent 50%),
-      radial-gradient(at 0% 100%, rgba(246, 226, 163, 0.34) 0px, transparent 48%);
+      radial-gradient(at 0% 0%, rgba(214, 86, 98, 0.18) 0px, transparent 48%),
+      radial-gradient(at 100% 0%, rgba(56, 138, 102, 0.2) 0px, transparent 50%),
+      radial-gradient(at 100% 100%, rgba(238, 194, 104, 0.22) 0px, transparent 50%),
+      radial-gradient(at 0% 100%, rgba(145, 206, 175, 0.24) 0px, transparent 48%);
     background-attachment: fixed;
-    color: #3D3A4B;
+    color: #353A36;
   }
 }
 

@@ -246,8 +246,8 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Pantone Serenity -> Digital Lavender -> Rose Quartz Hero Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#879EC9] via-[#BCA8DB] to-[#F1B7BD] p-6 text-white shadow-lg shadow-[#C5B4E3]/30 sm:p-7">
+      {/* Christmas Pine -> Warm Gold -> Holly Berry Hero Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#2D6A4F] via-[#4C8A6D] to-[#C85A66] p-6 text-white shadow-lg shadow-[#2D6A4F]/20 sm:p-7">
         <div className="pointer-events-none absolute -top-12 -right-12 h-48 w-48 rounded-full bg-white/25 blur-2xl" />
         <div className="pointer-events-none absolute -bottom-16 left-1/3 h-44 w-44 rounded-full bg-[#FFBE98]/35 blur-2xl" />
 
