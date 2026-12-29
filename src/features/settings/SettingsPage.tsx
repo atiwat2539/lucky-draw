@@ -22,7 +22,7 @@ import type {
 const APP_VERSION = '1.0.0'
 
 export function SettingsPage() {
-  const { user, isAdmin, updatePassword } = useAuth()
+  const { user, profile, isAdmin, updatePassword, refreshProfile } = useAuth()
   const { settings, loading, refreshSettings } = useSystemSettings()
 
   const [general, setGeneral] = useState<GeneralSettings>(settings.general)
@@ -34,6 +34,10 @@ export function SettingsPage() {
   const [profiles, setProfiles] = useState<Profile[]>([])
   const [loadingUsers, setLoadingUsers] = useState(false)
   const [updatingUserId, setUpdatingUserId] = useState<string | null>(null)
+
+  // Own display name
+  const [myDisplayName, setMyDisplayName] = useState(profile?.full_name ?? '')
+  const [savingMyName, setSavingMyName] = useState(false)
 
   // Change own password
   const [newPassword, setNewPassword] = useState('')
@@ -109,6 +113,32 @@ export function SettingsPage() {
       toast.error(getFriendlyErrorMessage(err))
     } finally {
       setUpdatingUserId(null)
+    }
+  }
+
+  useEffect(() => {
+    setMyDisplayName(profile?.full_name ?? '')
+  }, [profile?.full_name])
+
+  const handleSaveDisplayName = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!user || !myDisplayName.trim()) {
+      toast.error('กรุณากรอกชื่อผู้ใช้งาน')
+      return
+    }
+    setSavingMyName(true)
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ full_name: myDisplayName.trim() })
+        .eq('id', user.id)
+      if (error) throw error
+      await refreshProfile()
+      toast.success('บันทึกชื่อผู้ใช้งานเรียบร้อยแล้ว')
+    } catch (err) {
+      toast.error(getFriendlyErrorMessage(err))
+    } finally {
+      setSavingMyName(false)
     }
   }
 
@@ -419,32 +449,52 @@ export function SettingsPage() {
         </Card>
       )}
 
-      {/* Change Password & About */}
+      {/* Change Display Name, Password & About */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Card className="p-6">
-          <div className="mb-4 flex items-center gap-2 text-base font-semibold text-slate-900">
-            <KeyRound className="h-5 w-5 text-indigo-600" />
-            เปลี่ยนรหัสผ่านบัญชีของคุณ
-          </div>
-          <form onSubmit={handleChangePassword} className="space-y-3">
+        <Card className="p-6 space-y-6">
+          <form onSubmit={handleSaveDisplayName} className="space-y-3 border-b border-slate-100 pb-5">
+            <div className="flex items-center gap-2 text-base font-semibold text-slate-900">
+              <Users className="h-5 w-5 text-indigo-600" />
+              ชื่อผู้ใช้งานของคุณ
+            </div>
             <Input
-              label="รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)"
-              type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
+              label="ชื่อที่แสดงบนระบบ"
+              value={myDisplayName}
+              onChange={(e) => setMyDisplayName(e.target.value)}
+              placeholder="กรอกชื่อ-นามสกุลของคุณ"
               required
             />
-            <Input
-              label="ยืนยันรหัสผ่านใหม่"
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-            />
-            <Button type="submit" loading={changingPassword}>
-              บันทึกรหัสผ่านใหม่
+            <Button type="submit" size="sm" loading={savingMyName}>
+              <Save className="h-4 w-4" />
+              บันทึกชื่อผู้ใช้งาน
             </Button>
           </form>
+
+          <div>
+            <div className="mb-4 flex items-center gap-2 text-base font-semibold text-slate-900">
+              <KeyRound className="h-5 w-5 text-indigo-600" />
+              เปลี่ยนรหัสผ่านบัญชีของคุณ
+            </div>
+            <form onSubmit={handleChangePassword} className="space-y-3">
+              <Input
+                label="รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)"
+                type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                required
+              />
+              <Input
+                label="ยืนยันรหัสผ่านใหม่"
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                required
+              />
+              <Button type="submit" loading={changingPassword}>
+                บันทึกรหัสผ่านใหม่
+              </Button>
+            </form>
+          </div>
         </Card>
 
         <Card className="p-6 space-y-3">

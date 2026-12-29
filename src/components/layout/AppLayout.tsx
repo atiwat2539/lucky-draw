@@ -45,7 +45,11 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false)
 
   const roleMeta = profile ? ROLE_LABELS[profile.role] : null
-  const displayName = profile?.full_name || user?.email?.split('@')[0] || 'ผู้ใช้งาน'
+  const rawName = profile?.full_name?.trim()
+  const displayName =
+    rawName && rawName !== 'ผู้ดูแลระบบหลัก'
+      ? rawName
+      : user?.email?.split('@')[0] || 'ผู้ใช้งาน'
   const avatarLetter = displayName.charAt(0).toUpperCase()
 
   const handleSignOut = async () => {
