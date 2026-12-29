@@ -6,7 +6,6 @@ import {
   ArrowLeft,
   Award,
   CheckCircle2,
-  Crown,
   Dices,
   Gift,
   Maximize2,
@@ -693,12 +692,8 @@ export function LuckyDrawPage() {
                         style={{ animationDelay: `${idx * 120}ms` }}
                         className="animate-winner-pop relative overflow-hidden rounded-3xl border-2 border-[#F6E2A3]/70 bg-white/95 p-7 text-[#3D3A4B] shadow-2xl"
                       >
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#F6E2A3] to-[#FFBE98] px-4 py-1 text-xs font-extrabold text-[#5E402E] shadow-xs">
-                          <Crown className="h-3.5 w-3.5" />
-                          ผู้โชคดีลำดับที่ {w.draw_rank}
-                        </span>
                         <p
-                          className={`mt-4 bg-gradient-to-r from-[#2D6A4F] via-[#5A74A6] to-[#C85A66] bg-clip-text font-extrabold text-transparent ${
+                          className={`bg-gradient-to-r from-[#2D6A4F] via-[#5A74A6] to-[#C85A66] bg-clip-text font-extrabold text-transparent ${
                             winnerResult.winners.length === 1
                               ? 'text-4xl sm:text-6xl'
                               : 'text-2xl sm:text-3xl'
