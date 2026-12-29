@@ -623,8 +623,8 @@ export function LuckyDrawPage() {
             <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-1.5 text-xs font-medium text-[#FFF7DA] ring-1 ring-white/25">
               <ShieldCheck className="h-4 w-4 text-[#A7E3CE]" />
               {gameMode === 'winner'
-                ? 'โหมดสุ่มผู้โชคดี • Server CSPRNG'
-                : 'โหมดกล่องสุ่มของรางวัล • Server CSPRNG'}
+                ? 'โหมดสุ่มผู้โชคดี'
+                : 'โหมดกล่องสุ่มของรางวัล'}
             </div>
 
             <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white drop-shadow-sm sm:text-5xl">
