@@ -54,8 +54,8 @@ export function LuckyDrawPage() {
     Array<Pick<Participant, 'id' | 'participant_code' | 'full_name' | 'department'>>
   >([])
   const [selectedParticipantId, setSelectedParticipantId] = useState('')
-  const [drawCount, setDrawCount] = useState<number>(1)
   const [drawNote, setDrawNote] = useState('')
+  const drawCount = 1
 
   const [eligibleCount, setEligibleCount] = useState<number>(0)
   const [loading, setLoading] = useState(true)
@@ -171,7 +171,6 @@ export function LuckyDrawPage() {
         setSelectedCategoryId((prev) =>
           catList.some((c) => c.id === prev) ? prev : openCat.id
         )
-        setDrawCount(openCat.winner_count)
       } else {
         setSelectedCategoryId('')
       }
@@ -211,7 +210,6 @@ export function LuckyDrawPage() {
 
   useEffect(() => {
     if (selectedCategory) {
-      setDrawCount(selectedCategory.winner_count)
       setWinnerResult(null)
       setErrorMessage(null)
     }
@@ -486,7 +484,7 @@ export function LuckyDrawPage() {
           <div className="animate-card-entrance rounded-3xl border border-white/25 bg-white/92 p-5 text-[#3D3A4B] shadow-xl backdrop-blur-md">
             {gameMode === 'winner' ? (
               <>
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                   <Select
                     label="1. เลือกกิจกรรม"
                     value={selectedEventId}
@@ -517,16 +515,7 @@ export function LuckyDrawPage() {
                   </Select>
 
                   <Input
-                    label="3. จำนวนผู้ได้รับรางวัลรอบนี้"
-                    type="number"
-                    min={1}
-                    value={drawCount}
-                    disabled={isDrawing}
-                    onChange={(e) => setDrawCount(Math.max(1, Number(e.target.value) || 1))}
-                  />
-
-                  <Input
-                    label="หมายเหตุรอบนี้ (ถ้ามี)"
+                    label="3. หมายเหตุรอบนี้ (ถ้ามี)"
                     value={drawNote}
                     disabled={isDrawing}
                     placeholder="เช่น รอบพิเศษฉลองปีใหม่"
