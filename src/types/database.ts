@@ -8,6 +8,23 @@ export type RepeatPolicy = 'once_per_event' | 'once_per_category' | 'allow_repea
 
 export type PrizeStatus = 'open' | 'closed'
 
+export type PrizeItemStatus = 'available' | 'claimed' | 'disabled'
+
+export interface PrizeItem {
+  id: string
+  event_id: string
+  prize_category_id: string
+  name: string
+  description: string | null
+  item_value: string | null
+  quantity: number
+  remaining_quantity: number
+  icon: string | null
+  status: PrizeItemStatus
+  created_at: string
+  updated_at: string
+}
+
 export type DrawSessionStatus = 'completed' | 'cancelled'
 
 export interface Profile {
