@@ -67,7 +67,13 @@ export function LoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-[#FCE4E6] via-[#FDF9EE] to-[#DFF2E7] p-4">
+    <div
+      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-cover bg-center bg-fixed p-4"
+      style={{
+        backgroundImage:
+          "linear-gradient(135deg, rgba(252, 228, 230, 0.55) 0%, rgba(253, 249, 238, 0.48) 50%, rgba(223, 242, 231, 0.55) 100%), url('/christmas-bg.jpg')",
+      }}
+    >
       <FestiveBackdrop density="festive" showLights />
       {/* Christmas Pastel Orbs: Holly Red, Pine Green, Warm Gold, Snow Mint */}
       <div className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#E88C94]/45 blur-3xl" />

@@ -17,10 +17,10 @@
     font-family: var(--font-sans);
     background-color: #FDFBF7;
     background-image:
-      radial-gradient(at 0% 0%, rgba(214, 86, 98, 0.18) 0px, transparent 48%),
-      radial-gradient(at 100% 0%, rgba(56, 138, 102, 0.2) 0px, transparent 50%),
-      radial-gradient(at 100% 100%, rgba(238, 194, 104, 0.22) 0px, transparent 50%),
-      radial-gradient(at 0% 100%, rgba(145, 206, 175, 0.24) 0px, transparent 48%);
+      linear-gradient(135deg, rgba(253, 251, 247, 0.84) 0%, rgba(246, 251, 248, 0.82) 50%, rgba(253, 244, 245, 0.85) 100%),
+      url('/christmas-bg.jpg');
+    background-size: cover;
+    background-position: center bottom;
     background-attachment: fixed;
     color: #353A36;
   }

@@ -282,7 +282,13 @@ export function LuckyDrawPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-gradient-to-br from-[#1B4332] via-[#274F3E] to-[#7E2F3B] text-white">
+    <div
+      className="relative flex min-h-screen flex-col overflow-x-hidden bg-cover bg-center bg-fixed text-white"
+      style={{
+        backgroundImage:
+          "linear-gradient(135deg, rgba(21, 53, 40, 0.62) 0%, rgba(31, 68, 53, 0.52) 50%, rgba(92, 36, 48, 0.58) 100%), url('/christmas-bg.jpg')",
+      }}
+    >
       {/* Christmas & New Year Snowfall + Twinkling Fairy Lights */}
       <FestiveBackdrop density="festive" showLights darkMode />
 
