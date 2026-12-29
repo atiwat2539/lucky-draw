@@ -22,6 +22,11 @@ interface AuthContextValue {
   isViewer: boolean
   canManageEvent: (eventId: string, createdBy?: string | null) => boolean
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>
+  signUp: (
+    email: string,
+    password: string,
+    fullName: string
+  ) => Promise<{ error: Error | null; needsEmailConfirmation: boolean }>
   signOut: () => Promise<void>
   sendPasswordReset: (email: string) => Promise<{ error: Error | null }>
   updatePassword: (newPassword: string) => Promise<{ error: Error | null }>
@@ -112,6 +117,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: error ? new Error(error.message) : null }
   }, [])
 
+  const signUp = useCallback(async (email: string, password: string, fullName: string) => {
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { full_name: fullName.trim() },
+        emailRedirectTo: `${window.location.origin}/login`,
+      },
+    })
+    return {
+      error: error ? new Error(error.message) : null,
+      needsEmailConfirmation: Boolean(!error && data.user && !data.session),
+    }
+  }, [])
+
   const signOut = useCallback(async () => {
     await supabase.auth.signOut()
     setProfile(null)
@@ -147,6 +167,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isViewer,
       canManageEvent,
       signIn,
+      signUp,
       signOut,
       sendPasswordReset,
       updatePassword,
@@ -162,6 +183,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isViewer,
       canManageEvent,
       signIn,
+      signUp,
       signOut,
       sendPasswordReset,
       updatePassword,

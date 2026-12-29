@@ -61,8 +61,13 @@ export function UsersPage() {
   const [selectedEventIds, setSelectedEventIds] = useState<Set<string>>(new Set())
   const [savingAssign, setSavingAssign] = useState(false)
 
-  // Add User Guide modal
-  const [guideOpen, setGuideOpen] = useState(false)
+  // Add New User (Back-office Admin Create) modal
+  const [createOpen, setCreateOpen] = useState(false)
+  const [newFullName, setNewFullName] = useState('')
+  const [newEmail, setNewEmail] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [newRole, setNewRole] = useState<UserRole>('staff')
+  const [creatingUser, setCreatingUser] = useState(false)
 
   const fetchAll = useCallback(async () => {
     setLoading(true)
@@ -171,6 +176,49 @@ export function UsersPage() {
     }
   }
 
+  const handleCreateUser = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (newPassword.length < 8) {
+      toast.error('รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร')
+      return
+    }
+    setCreatingUser(true)
+    try {
+      const { data, error } = await supabase.functions.invoke('admin-create-user', {
+        body: {
+          email: newEmail.trim().toLowerCase(),
+          password: newPassword,
+          full_name: newFullName.trim(),
+          role: newRole,
+        },
+      })
+
+      if (error) {
+        const msg =
+          (data as { error?: string } | null)?.error || getFriendlyErrorMessage(error)
+        toast.error(msg)
+        return
+      }
+
+      if ((data as { error?: string } | null)?.error) {
+        toast.error((data as { error: string }).error)
+        return
+      }
+
+      toast.success(`สร้างบัญชีผู้ใช้งาน ${newFullName.trim()} (${newRole}) สำเร็จแล้ว`)
+      setCreateOpen(false)
+      setNewFullName('')
+      setNewEmail('')
+      setNewPassword('')
+      setNewRole('staff')
+      await fetchAll()
+    } catch (err) {
+      toast.error(getFriendlyErrorMessage(err))
+    } finally {
+      setCreatingUser(false)
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -180,14 +228,14 @@ export function UsersPage() {
             จัดการผู้ใช้และสิทธิ์การเข้าถึง
           </h1>
           <p className="mt-0.5 text-sm text-[#6E6880]">
-            กำหนดบทบาท Admin / Staff / Viewer มอบหมายกิจกรรมให้เจ้าหน้าที่ และระงับบัญชีที่ไม่ใช้งาน
+            เพิ่มผู้ใช้งานใหม่ กำหนดบทบาท Admin / Staff / Viewer และมอบหมายกิจกรรมให้เจ้าหน้าที่
           </p>
         </div>
 
         {isAdmin && (
-          <Button onClick={() => setGuideOpen(true)}>
+          <Button onClick={() => setCreateOpen(true)}>
             <UserPlus className="h-4 w-4" />
-            วิธีเพิ่มบัญชีผู้ใช้ใหม่
+            เพิ่มผู้ใช้งานใหม่
           </Button>
         )}
       </div>
@@ -381,7 +429,9 @@ export function UsersPage() {
             onChange={(e) => setEditRole(e.target.value as UserRole)}
           >
             <option value="admin">ผู้ดูแลระบบ (Admin) — สิทธิ์เต็มทั้งหมด</option>
-            <option value="staff">เจ้าหน้าที่ (Staff) — จัดการรายชื่อ/ของรางวัลและสุ่มตามงานที่ได้รับมอบหมาย</option>
+            <option value="staff">
+              เจ้าหน้าที่ (Staff) — จัดการรายชื่อ/ของรางวัลและสุ่มตามงานที่ได้รับมอบหมาย
+            </option>
             <option value="viewer">ผู้ชม (Viewer) — ดูข้อมูลและรายงานอย่างเดียว</option>
           </Select>
 
@@ -456,31 +506,67 @@ export function UsersPage() {
         </div>
       </Modal>
 
-      {/* Add User Guide Modal */}
+      {/* Add New User Modal (Admin Back-Office via Edge Function) */}
       <Modal
-        open={guideOpen}
-        onClose={() => setGuideOpen(false)}
-        title="วิธีเพิ่มบัญชีผู้ใช้งานใหม่อย่างปลอดภัย"
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        title="เพิ่มผู้ใช้งานใหม่ (ระบบหลังบ้าน)"
+        description="สร้างบัญชีและกำหนดบทบาทได้ทันที บัญชีจะพร้อมใช้งานโดยไม่ต้องรอยืนยันอีเมล"
       >
-        <ol className="list-inside list-decimal space-y-2.5 text-sm leading-relaxed text-[#4D4861]">
-          <li>
-            เข้า <strong>Supabase Dashboard → Authentication → Users</strong>
-          </li>
-          <li>
-            กดปุ่ม <strong>Add user → Create new user</strong> กรอกอีเมลและรหัสผ่าน พร้อมติ๊กถูก{' '}
-            <strong>Auto Confirm User</strong>
-          </li>
-          <li>
-            ระบบจะสร้างแถวผู้ใช้งานในตารางนี้ให้อัตโนมัติด้วยบทบาทเริ่มต้น <code>viewer</code>
-          </li>
-          <li>
-            กลับมารีเฟรชหน้านี้ แล้วกดปุ่ม <strong>แก้ไขสิทธิ์</strong> เพื่อเลื่อนเป็น{' '}
-            <code>Staff</code> หรือ <code>Admin</code> และมอบหมายกิจกรรมได้ทันที
-          </li>
-        </ol>
-        <div className="mt-5 flex justify-end">
-          <Button onClick={() => setGuideOpen(false)}>เข้าใจแล้ว</Button>
-        </div>
+        <form onSubmit={handleCreateUser} className="space-y-4">
+          <Input
+            label="ชื่อ-นามสกุล"
+            required
+            value={newFullName}
+            onChange={(e) => setNewFullName(e.target.value)}
+            placeholder="เช่น สมหญิง เจ้าหน้าที่"
+          />
+
+          <Input
+            label="อีเมล"
+            type="email"
+            required
+            value={newEmail}
+            onChange={(e) => setNewEmail(e.target.value)}
+            placeholder="staff@organization.com"
+          />
+
+          <Input
+            label="รหัสผ่านเริ่มต้น (อย่างน้อย 8 ตัวอักษร)"
+            type="password"
+            required
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            placeholder="••••••••"
+          />
+
+          <Select
+            label="บทบาทเริ่มต้น (Role)"
+            value={newRole}
+            onChange={(e) => setNewRole(e.target.value as UserRole)}
+          >
+            <option value="staff">
+              เจ้าหน้าที่ (Staff) — จัดการรายชื่อ/ของรางวัลและสุ่มตามงานที่มอบหมาย
+            </option>
+            <option value="viewer">ผู้ชม (Viewer) — ดูข้อมูลและรายงานอย่างเดียว</option>
+            <option value="admin">ผู้ดูแลระบบ (Admin) — สิทธิ์เต็มทั้งหมด</option>
+          </Select>
+
+          <div className="flex justify-end gap-2.5 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setCreateOpen(false)}
+              disabled={creatingUser}
+            >
+              ยกเลิก
+            </Button>
+            <Button type="submit" loading={creatingUser}>
+              <UserPlus className="h-4 w-4" />
+              สร้างผู้ใช้งาน
+            </Button>
+          </div>
+        </form>
       </Modal>
     </div>
   )

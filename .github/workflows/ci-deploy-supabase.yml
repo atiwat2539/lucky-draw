@@ -76,5 +76,7 @@ jobs:
       - name: Push database migrations
         run: supabase db push --remote --include-all --yes
 
-      - name: Deploy Edge Function (execute-draw)
-        run: supabase functions deploy execute-draw --remote="$SUPABASE_PROJECT_ID" --yes
+      - name: Deploy Edge Functions (execute-draw & admin-create-user)
+        run: |
+          supabase functions deploy execute-draw --remote="$SUPABASE_PROJECT_ID" --yes
+          supabase functions deploy admin-create-user --remote="$SUPABASE_PROJECT_ID" --yes

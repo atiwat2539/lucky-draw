@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
-import { AlertTriangle, KeyRound, Lock, Mail, Sparkles } from 'lucide-react'
+import { AlertTriangle, KeyRound, Lock, Mail, Sparkles, UserPlus } from 'lucide-react'
 import { useAuth } from './AuthContext'
 import { isSupabaseConfigured } from '@/lib/supabase'
 import { Input } from '@/components/ui/FormControls'
@@ -17,11 +17,24 @@ const loginSchema = z.object({
   password: z.string().min(6, 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร'),
 })
 
+const registerSchema = z
+  .object({
+    fullName: z.string().trim().min(2, 'กรุณากรอกชื่อ-นามสกุลอย่างน้อย 2 ตัวอักษร'),
+    email: z.string().email('กรุณากรอกอีเมลให้ถูกต้อง'),
+    password: z.string().min(8, 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร'),
+    confirmPassword: z.string().min(8, 'กรุณายืนยันรหัสผ่าน'),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'รหัสผ่านยืนยันไม่ตรงกัน',
+    path: ['confirmPassword'],
+  })
+
 type LoginForm = z.infer<typeof loginSchema>
+type RegisterForm = z.infer<typeof registerSchema>
 
 export function LoginPage() {
-  const { session, signIn, sendPasswordReset } = useAuth()
-  const [mode, setMode] = useState<'login' | 'forgot'>('login')
+  const { session, signIn, signUp, sendPasswordReset } = useAuth()
+  const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login')
   const [resetEmail, setResetEmail] = useState('')
   const [resetLoading, setResetLoading] = useState(false)
 
@@ -31,6 +44,15 @@ export function LoginPage() {
     formState: { errors, isSubmitting },
   } = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
+  })
+
+  const {
+    register: registerSignUp,
+    handleSubmit: handleSubmitSignUp,
+    reset: resetSignUp,
+    formState: { errors: signUpErrors, isSubmitting: isSigningUp },
+  } = useForm<RegisterForm>({
+    resolver: zodResolver(registerSchema),
   })
 
   if (session) {
@@ -44,6 +66,27 @@ export function LoginPage() {
       return
     }
     toast.success('เข้าสู่ระบบสำเร็จ ยินดีต้อนรับครับ ✨')
+  }
+
+  const onSignUpSubmit = async (values: RegisterForm) => {
+    const { error, needsEmailConfirmation } = await signUp(
+      values.email.trim().toLowerCase(),
+      values.password,
+      values.fullName.trim()
+    )
+    if (error) {
+      toast.error(getFriendlyErrorMessage(error))
+      return
+    }
+    resetSignUp()
+    if (needsEmailConfirmation) {
+      toast.success(
+        'ลงทะเบียนสำเร็จ! กรุณาตรวจสอบกล่องจดหมายอีเมลเพื่อยืนยันบัญชี (บทบาทเริ่มต้น: ผู้ชม)'
+      )
+      setMode('login')
+    } else {
+      toast.success('ลงทะเบียนและเข้าสู่ระบบสำเร็จ! (บทบาทเริ่มต้น: ผู้ชม)')
+    }
   }
 
   const handleForgotPassword = async (e: React.FormEvent) => {
@@ -75,7 +118,6 @@ export function LoginPage() {
       }}
     >
       <FestiveBackdrop density="festive" showLights />
-      {/* Christmas Pastel Orbs: Holly Red, Pine Green, Warm Gold, Snow Mint */}
       <div className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#E88C94]/45 blur-3xl" />
       <div className="pointer-events-none absolute top-1/3 -right-24 h-96 w-96 rounded-full bg-[#7EC4A2]/40 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-24 left-1/4 h-80 w-80 rounded-full bg-[#F5D487]/45 blur-3xl" />
@@ -94,10 +136,10 @@ export function LoginPage() {
             <Sparkles className="h-3.5 w-3.5 text-[#E59EA8]" />
             🎄 Merry Christmas & Happy New Year ✨
           </div>
-          <h1 className="mt-2 bg-gradient-to-r from-[#657FAE] via-[#8E79B8] to-[#CE828D] bg-clip-text text-2xl font-extrabold text-transparent sm:text-3xl">
+          <h1 className="mt-2 bg-gradient-to-r from-[#2D6A4F] via-[#5A74A6] to-[#C85A66] bg-clip-text text-2xl font-extrabold text-transparent sm:text-3xl">
             ระบบสุ่มรายชื่อผู้โชคดี
           </h1>
-          <p className="mt-1 text-sm text-[#6E6880]">
+          <p className="mt-1 text-sm text-[#4D4861]">
             บริหารกิจกรรมและสุ่มของรางวัลอย่างโปร่งใส นุ่มนวล และทันสมัย
           </p>
         </div>
@@ -119,13 +161,41 @@ export function LoginPage() {
           </div>
         )}
 
-        <div className="rounded-3xl border border-white/90 bg-white/85 p-6 shadow-xl shadow-[#92A8D1]/15 backdrop-blur-xl sm:p-8">
+        <div className="rounded-3xl border border-white/90 bg-white/88 p-6 shadow-xl shadow-[#92A8D1]/15 backdrop-blur-xl sm:p-8">
+          {/* Mode Switcher: Login vs Register */}
+          {mode !== 'forgot' && (
+            <div className="mb-5 grid grid-cols-2 rounded-2xl bg-[#F4EFF9] p-1">
+              <button
+                type="button"
+                onClick={() => setMode('login')}
+                className={`cursor-pointer rounded-xl py-2 text-xs font-bold transition ${
+                  mode === 'login'
+                    ? 'bg-white text-[#5E4D87] shadow-xs'
+                    : 'text-[#7D778F] hover:text-[#4D4861]'
+                }`}
+              >
+                เข้าสู่ระบบ
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode('register')}
+                className={`cursor-pointer rounded-xl py-2 text-xs font-bold transition ${
+                  mode === 'register'
+                    ? 'bg-white text-[#5E4D87] shadow-xs'
+                    : 'text-[#7D778F] hover:text-[#4D4861]'
+                }`}
+              >
+                ลงทะเบียนผู้ใช้ใหม่
+              </button>
+            </div>
+          )}
+
           {mode === 'login' ? (
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div>
                 <h2 className="text-lg font-bold text-[#3D3A4B]">เข้าสู่ระบบ ✨</h2>
                 <p className="text-xs text-[#7D778F]">
-                  กรอกอีเมลและรหัสผ่านที่ได้รับจากผู้ดูแลระบบเพื่อเริ่มต้นใช้งาน
+                  กรอกอีเมลและรหัสผ่านของคุณเพื่อเข้าใช้งานระบบ
                 </p>
               </div>
 
@@ -167,6 +237,65 @@ export function LoginPage() {
                   ลืมรหัสผ่าน? ส่งลิงก์รีเซ็ตรหัสผ่าน
                 </button>
               </div>
+            </form>
+          ) : mode === 'register' ? (
+            <form onSubmit={handleSubmitSignUp(onSignUpSubmit)} className="space-y-3.5">
+              <div>
+                <h2 className="text-lg font-bold text-[#3D3A4B]">ลงทะเบียนผู้ใช้งานใหม่ 🎄</h2>
+                <p className="text-xs text-[#7D778F]">
+                  บัญชีที่ลงทะเบียนใหม่จะได้รับสิทธิ์เริ่มต้นเป็น ผู้ชม (Viewer) และสามารถให้ Admin
+                  ปรับสิทธิ์เพิ่มเติมได้ภายหลัง
+                </p>
+              </div>
+
+              <Input
+                label="ชื่อ-นามสกุล"
+                required
+                placeholder="เช่น สมชาย ใจดี"
+                error={signUpErrors.fullName?.message}
+                {...registerSignUp('fullName')}
+              />
+
+              <Input
+                label="อีเมล"
+                type="email"
+                required
+                autoComplete="email"
+                placeholder="name@organization.com"
+                error={signUpErrors.email?.message}
+                {...registerSignUp('email')}
+              />
+
+              <Input
+                label="รหัสผ่าน (อย่างน้อย 8 ตัวอักษร)"
+                type="password"
+                required
+                autoComplete="new-password"
+                placeholder="••••••••"
+                error={signUpErrors.password?.message}
+                {...registerSignUp('password')}
+              />
+
+              <Input
+                label="ยืนยันรหัสผ่าน"
+                type="password"
+                required
+                autoComplete="new-password"
+                placeholder="••••••••"
+                error={signUpErrors.confirmPassword?.message}
+                {...registerSignUp('confirmPassword')}
+              />
+
+              <Button
+                type="submit"
+                className="w-full"
+                size="lg"
+                loading={isSigningUp}
+                disabled={!isSupabaseConfigured}
+              >
+                <UserPlus className="h-4 w-4" />
+                ลงทะเบียน
+              </Button>
             </form>
           ) : (
             <form onSubmit={handleForgotPassword} className="space-y-4">
