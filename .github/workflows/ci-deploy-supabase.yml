@@ -77,4 +77,4 @@ jobs:
         run: supabase db push --remote --include-all --yes
 
       - name: Deploy Edge Function (execute-draw)
-        run: supabase functions deploy execute-draw --project-ref "$SUPABASE_PROJECT_ID"
+        run: supabase functions deploy execute-draw --remote="$SUPABASE_PROJECT_ID" --yes
