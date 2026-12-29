@@ -116,6 +116,18 @@ export function getFriendlyErrorMessage(error: unknown): string {
   if (code === '23503' || raw.includes('foreign key constraint')) {
     return 'ไม่สามารถลบรายการนี้ได้ เนื่องจากมีประวัติการสุ่มหรือข้อมูลที่เกี่ยวข้องอยู่'
   }
+  if (code === '42501' || raw.toLowerCase().includes('row-level security')) {
+    return 'คุณไม่มีสิทธิ์ทำรายการนี้ตามนโยบายความปลอดภัย (RLS) กรุณาตรวจสอบว่าบัญชีมีบทบาท Admin หรือ Staff ที่ได้รับมอบหมาย'
+  }
+  if (code === '23514' || raw.includes('chk_events_dates')) {
+    return 'ข้อมูลไม่ตรงตามเงื่อนไขที่กำหนด (เช่น วันที่สิ้นสุดต้องไม่น้อยกว่าวันที่เริ่มต้น)'
+  }
+  if (code === '42P01' || code === 'PGRST205' || raw.includes('schema cache')) {
+    return 'ไม่พบตารางหรือฟังก์ชันในฐานข้อมูล กรุณาตรวจสอบว่ารัน SQL Migration ครบถ้วนแล้ว'
+  }
+  if (raw.includes('Invalid API key') || raw.includes('JWT')) {
+    return 'คีย์เชื่อมต่อ Supabase ไม่ถูกต้องหรือเซสชันหมดอายุ กรุณาตรวจสอบ VITE_SUPABASE_ANON_KEY หรือเข้าสู่ระบบใหม่'
+  }
   if (raw.includes('Invalid login credentials')) {
     return 'อีเมลหรือรหัสผ่านไม่ถูกต้อง'
   }
@@ -124,6 +136,14 @@ export function getFriendlyErrorMessage(error: unknown): string {
   }
   if (raw.includes('Failed to fetch') || raw.includes('NetworkError')) {
     return 'ไม่สามารถเชื่อมต่อฐานข้อมูลได้ กรุณาตรวจสอบอินเทอร์เน็ตหรือการตั้งค่า Supabase'
+  }
+
+  if (typeof console !== 'undefined') {
+    console.error('[LuckyDraw Error]', error)
+  }
+
+  if (code) {
+    return `เกิดข้อผิดพลาดในการดำเนินการ (รหัส: ${code}) กรุณาลองใหม่อีกครั้ง`
   }
 
   return 'เกิดข้อผิดพลาดในการดำเนินการ กรุณาลองใหม่อีกครั้ง'
