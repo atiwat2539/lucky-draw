@@ -10,6 +10,7 @@ import {
   LogOut,
   Menu,
   Settings,
+  ShieldCheck,
   Sparkles,
   Users,
   X,
@@ -24,9 +25,10 @@ const BACK_OFFICE_NAV_ITEMS = [
   { to: '/', label: 'แดชบอร์ด', icon: LayoutDashboard, end: true },
   { to: '/events', label: 'จัดการกิจกรรม', icon: CalendarDays },
   { to: '/participants', label: 'รายชื่อผู้เข้าร่วม', icon: Users },
-  { to: '/prizes', label: 'ประเภทรางวัล', icon: Gift },
+  { to: '/prizes', label: 'จัดการของรางวัล', icon: Gift },
   { to: '/history', label: 'ประวัติการสุ่ม', icon: History },
   { to: '/reports', label: 'รายงาน & Export', icon: BarChart3 },
+  { to: '/users', label: 'จัดการผู้ใช้และสิทธิ์', icon: ShieldCheck },
   { to: '/settings', label: 'ตั้งค่าระบบ', icon: Settings },
 ]
 

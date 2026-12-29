@@ -73,6 +73,12 @@ export function getFriendlyErrorMessage(error: unknown): string {
   if (raw.includes('NO_ELIGIBLE_PARTICIPANTS')) {
     return 'ไม่มีผู้เข้าร่วมที่มีสิทธิ์ลุ้นรางวัลในเงื่อนไขนี้'
   }
+  if (raw.includes('NO_OPEN_PRIZES')) {
+    return 'ไม่มีรายการของรางวัลที่เปิดให้สุ่มในกิจกรรมนี้ กรุณาเพิ่มหรือเปิดสถานะของรางวัลก่อน'
+  }
+  if (raw.includes('PARTICIPANT_NOT_ELIGIBLE')) {
+    return 'ผู้เข้าร่วมรายนี้ไม่มีสิทธิ์รับรางวัลในขณะนี้ (อาจได้รับรางวัลไปแล้วหรือถูกตัดสิทธิ์)'
+  }
   if (raw.includes('INSUFFICIENT_ELIGIBLE_PARTICIPANTS')) {
     const colonIdx = raw.indexOf(':')
     return colonIdx >= 0

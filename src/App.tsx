@@ -13,6 +13,7 @@ import { PrizesPage } from '@/features/prizes/PrizesPage'
 import { LuckyDrawPage } from '@/features/lucky-draw/LuckyDrawPage'
 import { DrawHistoryPage } from '@/features/draw-history/DrawHistoryPage'
 import { ReportsPage } from '@/features/reports/ReportsPage'
+import { UsersPage } from '@/features/users/UsersPage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 
 export function App() {
@@ -39,6 +40,7 @@ export function App() {
                 <Route path="/prizes" element={<PrizesPage />} />
                 <Route path="/history" element={<DrawHistoryPage />} />
                 <Route path="/reports" element={<ReportsPage />} />
+                <Route path="/users" element={<UsersPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
               </Route>
 

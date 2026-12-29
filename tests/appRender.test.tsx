@@ -12,6 +12,7 @@ import { PrizesPage } from '@/features/prizes/PrizesPage'
 import { LuckyDrawPage } from '@/features/lucky-draw/LuckyDrawPage'
 import { DrawHistoryPage } from '@/features/draw-history/DrawHistoryPage'
 import { ReportsPage } from '@/features/reports/ReportsPage'
+import { UsersPage } from '@/features/users/UsersPage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { AppLayout } from '@/components/layout/AppLayout'
 
@@ -41,6 +42,7 @@ describe('App smoke render', () => {
       <LuckyDrawPage key="draw" />,
       <DrawHistoryPage key="hist" />,
       <ReportsPage key="rep" />,
+      <UsersPage key="users" />,
       <SettingsPage key="set" />,
     ]
     for (const page of pages) {

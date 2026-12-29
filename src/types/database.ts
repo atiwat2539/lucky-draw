@@ -66,6 +66,8 @@ export interface PrizeCategory {
   event_id: string
   name: string
   description: string | null
+  prize_value?: string | null
+  icon?: string | null
   winner_count: number
   draw_order: number
   repeat_policy: RepeatPolicy
@@ -137,6 +139,30 @@ export interface ExecuteDrawResult {
   commitment_hash: string
   rules_snapshot: Record<string, unknown>
   winners: ExecuteDrawWinner[]
+}
+
+export interface RandomPrizeDrawResult {
+  mode: 'prize_only' | 'prize_for_participant'
+  session_id?: string
+  event_id: string
+  open_prize_count: number
+  drawn_at: string
+  commitment_hash: string
+  prize: {
+    id: string
+    name: string
+    description: string | null
+    prize_value: string | null
+    icon: string
+    winner_count: number
+    repeat_policy: RepeatPolicy
+  }
+  participant?: {
+    id: string
+    participant_code: string | null
+    full_name: string
+    department: string | null
+  }
 }
 
 export interface AuditLog {
