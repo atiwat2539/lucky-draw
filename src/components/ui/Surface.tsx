@@ -4,12 +4,12 @@ import { cn } from '@/utils/cn'
 type BadgeVariant = 'default' | 'success' | 'warning' | 'danger' | 'info' | 'purple'
 
 const variants: Record<BadgeVariant, string> = {
-  default: 'bg-slate-100/90 text-slate-700 ring-slate-200/80',
-  success: 'bg-emerald-50 text-emerald-700 ring-emerald-200/90',
-  warning: 'bg-amber-50 text-amber-800 ring-amber-200/90',
-  danger: 'bg-rose-50 text-rose-700 ring-rose-200/90',
-  info: 'bg-sky-50 text-sky-700 ring-sky-200/90',
-  purple: 'bg-gradient-to-r from-violet-50 to-pink-50 text-violet-700 ring-violet-200/90',
+  default: 'bg-[#F2F0F5] text-[#5B566B] ring-[#E2DEE9]',
+  success: 'bg-[#E7F7F0] text-[#3B7D67] ring-[#BEEAD8]',
+  warning: 'bg-[#FFF3E6] text-[#A86239] ring-[#FFD8BC]',
+  danger: 'bg-[#FCEBED] text-[#B25461] ring-[#F5C7CE]',
+  info: 'bg-[#EAF0FA] text-[#4C6899] ring-[#C7D7F0]',
+  purple: 'bg-gradient-to-r from-[#F2ECFA] to-[#FDEEEF] text-[#6E5B96] ring-[#DECFE8]',
 }
 
 export function Badge({
@@ -44,7 +44,7 @@ export function Card({
   return (
     <div
       className={cn(
-        'rounded-3xl border border-violet-100/90 bg-white/90 shadow-sm shadow-violet-950/[0.04] backdrop-blur-sm transition-shadow duration-200 hover:shadow-md hover:shadow-violet-950/[0.06]',
+        'rounded-3xl border border-[#ECE4F0] bg-white/88 shadow-sm shadow-[#92A8D1]/10 backdrop-blur-sm transition-shadow duration-200 hover:shadow-md hover:shadow-[#C5B4E3]/15',
         className
       )}
     >

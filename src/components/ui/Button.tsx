@@ -13,14 +13,15 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 text-white hover:from-violet-700 hover:via-fuchsia-600 hover:to-pink-600 focus-visible:ring-fuchsia-400 shadow-md shadow-fuchsia-500/20 hover:shadow-lg hover:shadow-fuchsia-500/30',
+    'bg-gradient-to-r from-[#7E96C4] via-[#A995CE] to-[#E59EA8] text-white hover:from-[#6D85B6] hover:via-[#9882C2] hover:to-[#DA8A96] focus-visible:ring-[#92A8D1] shadow-md shadow-[#92A8D1]/30 hover:shadow-lg hover:shadow-[#C5B4E3]/40',
   secondary:
-    'bg-violet-100/80 text-violet-800 hover:bg-violet-200/80 focus-visible:ring-violet-400',
+    'bg-[#EFE9F7] text-[#5E4E82] hover:bg-[#E5DBF4] focus-visible:ring-[#C5B4E3]',
   danger:
-    'bg-gradient-to-r from-rose-500 to-pink-600 text-white hover:from-rose-600 hover:to-pink-700 focus-visible:ring-rose-400 shadow-sm shadow-rose-500/20',
-  ghost: 'bg-transparent text-slate-700 hover:bg-violet-50 hover:text-violet-700 focus-visible:ring-violet-300',
+    'bg-gradient-to-r from-[#E38B94] to-[#D47380] text-white hover:from-[#D67882] hover:to-[#C46270] focus-visible:ring-[#F7CAC9] shadow-sm shadow-[#E38B94]/25',
+  ghost:
+    'bg-transparent text-[#575269] hover:bg-[#F3EEF9] hover:text-[#6B5A8E] focus-visible:ring-[#C5B4E3]',
   outline:
-    'border border-violet-200/90 bg-white/90 text-slate-700 hover:border-violet-300 hover:bg-violet-50/60 hover:text-violet-800 focus-visible:ring-violet-400 shadow-2xs',
+    'border border-[#E3DCF0] bg-white/90 text-[#4C475E] hover:border-[#C5B4E3] hover:bg-[#F8F4FC] hover:text-[#6B5A8E] focus-visible:ring-[#92A8D1] shadow-2xs',
 }
 
 const sizeClasses: Record<ButtonSize, string> = {

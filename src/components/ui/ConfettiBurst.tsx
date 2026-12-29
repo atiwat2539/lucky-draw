@@ -1,13 +1,14 @@
 import { useMemo } from 'react'
 
+// Pantone Pastel Confetti Swatches
 const CONFETTI_COLORS = [
-  '#f472b6', // pink
-  '#a78bfa', // violet
-  '#38bdf8', // sky
-  '#fbbf24', // amber
-  '#34d399', // emerald
-  '#fb7185', // rose
-  '#fde047', // yellow
+  '#F7CAC9', // Rose Quartz
+  '#92A8D1', // Serenity
+  '#FFBE98', // Peach Fuzz
+  '#C5B4E3', // Digital Lavender
+  '#A7E3CE', // Neo Mint
+  '#F6E2A3', // Buttercream
+  '#F4A7B9', // Sakura Pink
 ]
 
 interface ConfettiPiece {

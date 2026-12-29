@@ -13,7 +13,7 @@ interface BaseFieldProps {
 }
 
 const fieldBaseClass =
-  'block w-full rounded-xl border border-violet-200/90 bg-white/95 px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 transition-colors focus:border-fuchsia-400 focus:outline-none focus:ring-3 focus:ring-fuchsia-400/20 disabled:bg-slate-100/80 disabled:text-slate-500'
+  'block w-full rounded-xl border border-[#E5DDF0] bg-white/95 px-3.5 py-2.5 text-sm text-[#3D3A4B] placeholder:text-[#9D97AD] transition-colors focus:border-[#92A8D1] focus:outline-none focus:ring-3 focus:ring-[#C5B4E3]/30 disabled:bg-[#F4F1F8] disabled:text-[#8A8499]'
 
 export const Input = forwardRef<
   HTMLInputElement,
@@ -23,9 +23,9 @@ export const Input = forwardRef<
   return (
     <div className="space-y-1.5">
       {label && (
-        <label htmlFor={inputId} className="block text-sm font-medium text-slate-700">
+        <label htmlFor={inputId} className="block text-sm font-medium text-[#4D4861]">
           {label}
-          {props.required && <span className="ml-0.5 text-pink-500">*</span>}
+          {props.required && <span className="ml-0.5 text-[#E08A95]">*</span>}
         </label>
       )}
       <input
@@ -33,13 +33,13 @@ export const Input = forwardRef<
         id={inputId}
         className={cn(
           fieldBaseClass,
-          error && 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20',
+          error && 'border-[#E38B94] focus:border-[#D47380] focus:ring-[#F7CAC9]/40',
           className
         )}
         {...props}
       />
-      {hint && !error && <p className="text-xs text-slate-500">{hint}</p>}
-      {error && <p className="text-xs text-rose-600">{error}</p>}
+      {hint && !error && <p className="text-xs text-[#7D778F]">{hint}</p>}
+      {error && <p className="text-xs text-[#C46270]">{error}</p>}
     </div>
   )
 })
@@ -53,9 +53,9 @@ export const Select = forwardRef<
   return (
     <div className="space-y-1.5">
       {label && (
-        <label htmlFor={selectId} className="block text-sm font-medium text-slate-700">
+        <label htmlFor={selectId} className="block text-sm font-medium text-[#4D4861]">
           {label}
-          {props.required && <span className="ml-0.5 text-pink-500">*</span>}
+          {props.required && <span className="ml-0.5 text-[#E08A95]">*</span>}
         </label>
       )}
       <select
@@ -63,15 +63,15 @@ export const Select = forwardRef<
         id={selectId}
         className={cn(
           fieldBaseClass,
-          error && 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20',
+          error && 'border-[#E38B94] focus:border-[#D47380] focus:ring-[#F7CAC9]/40',
           className
         )}
         {...props}
       >
         {children}
       </select>
-      {hint && !error && <p className="text-xs text-slate-500">{hint}</p>}
-      {error && <p className="text-xs text-rose-600">{error}</p>}
+      {hint && !error && <p className="text-xs text-[#7D778F]">{hint}</p>}
+      {error && <p className="text-xs text-[#C46270]">{error}</p>}
     </div>
   )
 })
@@ -85,9 +85,9 @@ export const Textarea = forwardRef<
   return (
     <div className="space-y-1.5">
       {label && (
-        <label htmlFor={areaId} className="block text-sm font-medium text-slate-700">
+        <label htmlFor={areaId} className="block text-sm font-medium text-[#4D4861]">
           {label}
-          {props.required && <span className="ml-0.5 text-pink-500">*</span>}
+          {props.required && <span className="ml-0.5 text-[#E08A95]">*</span>}
         </label>
       )}
       <textarea
@@ -95,13 +95,13 @@ export const Textarea = forwardRef<
         id={areaId}
         className={cn(
           fieldBaseClass,
-          error && 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20',
+          error && 'border-[#E38B94] focus:border-[#D47380] focus:ring-[#F7CAC9]/40',
           className
         )}
         {...props}
       />
-      {hint && !error && <p className="text-xs text-slate-500">{hint}</p>}
-      {error && <p className="text-xs text-rose-600">{error}</p>}
+      {hint && !error && <p className="text-xs text-[#7D778F]">{hint}</p>}
+      {error && <p className="text-xs text-[#C46270]">{error}</p>}
     </div>
   )
 })

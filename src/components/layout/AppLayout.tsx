@@ -51,22 +51,22 @@ export function AppLayout({ children }: { children: ReactNode }) {
   }
 
   const sidebarContent = (
-    <div className="flex h-full flex-col border-r border-violet-100/90 bg-white/85 backdrop-blur-xl">
+    <div className="flex h-full flex-col border-r border-[#EDE5F0] bg-[#FDFBFA]/90 backdrop-blur-xl">
       {/* Brand Header */}
-      <div className="flex items-center justify-between border-b border-violet-100/80 px-5 py-4">
+      <div className="flex items-center justify-between border-b border-[#EFE8F2] px-5 py-4">
         <div className="flex items-center gap-3 overflow-hidden">
           <div className="relative shrink-0">
             <img
               src={settings.general.logoUrl || '/logo.svg'}
               alt="Logo"
-              className="h-10 w-10 rounded-2xl shadow-md shadow-fuchsia-500/20 transition-transform duration-300 hover:scale-105 hover:rotate-3"
+              className="h-10 w-10 rounded-2xl shadow-md shadow-[#C5B4E3]/40 transition-transform duration-300 hover:scale-105 hover:rotate-3"
             />
           </div>
           <div className="min-w-0">
-            <p className="truncate bg-gradient-to-r from-violet-700 via-fuchsia-600 to-pink-600 bg-clip-text text-sm font-bold text-transparent">
+            <p className="truncate bg-gradient-to-r from-[#657FAE] via-[#8B76B3] to-[#C97C86] bg-clip-text text-sm font-bold text-transparent">
               {settings.general.systemName}
             </p>
-            <p className="truncate text-xs text-slate-400">
+            <p className="truncate text-xs text-[#918A9F]">
               {settings.general.organizationName}
             </p>
           </div>
@@ -74,7 +74,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         <button
           type="button"
           onClick={() => setMobileOpen(false)}
-          className="rounded-xl p-1.5 text-slate-400 hover:bg-violet-50 hover:text-violet-700 lg:hidden"
+          className="rounded-xl p-1.5 text-[#8A8399] hover:bg-[#F3EEF9] hover:text-[#6B5A8E] lg:hidden"
         >
           <X className="h-5 w-5" />
         </button>
@@ -94,10 +94,10 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 cn(
                   'group flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200',
                   isActive
-                    ? 'bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 text-white shadow-md shadow-fuchsia-500/25'
+                    ? 'bg-gradient-to-r from-[#879EC9] via-[#B4A0D6] to-[#EBABB4] text-white shadow-md shadow-[#C5B4E3]/40'
                     : item.highlight
-                      ? 'bg-gradient-to-r from-amber-50 to-pink-50 text-fuchsia-700 hover:from-amber-100/80 hover:to-pink-100/80'
-                      : 'text-slate-600 hover:bg-violet-50/80 hover:text-violet-700'
+                      ? 'bg-gradient-to-r from-[#FFF3E8] to-[#FDECEF] text-[#B56975] hover:from-[#FFE9D6] hover:to-[#FBDCE2]'
+                      : 'text-[#5A546B] hover:bg-[#F4EFF9] hover:text-[#6C5A91]'
                 )
               }
             >
@@ -109,13 +109,13 @@ export function AppLayout({ children }: { children: ReactNode }) {
                       isActive
                         ? 'text-white'
                         : item.highlight
-                          ? 'text-pink-500'
-                          : 'text-slate-400 group-hover:text-violet-600'
+                          ? 'text-[#DF8A73]'
+                          : 'text-[#9B94AC] group-hover:text-[#7E96C4]'
                     )}
                   />
                   <span className="flex-1">{item.label}</span>
                   {item.highlight && !isActive && (
-                    <span className="rounded-full bg-pink-500/15 px-2 py-0.5 text-[10px] font-semibold text-pink-600">
+                    <span className="rounded-full bg-[#FFBE98]/35 px-2 py-0.5 text-[10px] font-semibold text-[#B5623E]">
                       LIVE
                     </span>
                   )}
@@ -127,15 +127,15 @@ export function AppLayout({ children }: { children: ReactNode }) {
       </nav>
 
       {/* User Card */}
-      <div className="border-t border-violet-100/80 p-4">
-        <div className="mb-3 rounded-2xl bg-gradient-to-br from-violet-50/90 via-fuchsia-50/60 to-sky-50/80 p-3.5 ring-1 ring-violet-100">
+      <div className="border-t border-[#EFE8F2] p-4">
+        <div className="mb-3 rounded-2xl bg-gradient-to-br from-[#F2ECFA] via-[#FDF0F1] to-[#EEF4FB] p-3.5 ring-1 ring-[#EAE1F0]">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-pink-500 text-sm font-bold text-white shadow-xs">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#92A8D1] to-[#F4B4BE] text-sm font-bold text-white shadow-xs">
               {avatarLetter}
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-slate-800">{displayName}</p>
-              <p className="truncate text-[11px] text-slate-500">{user?.email}</p>
+              <p className="truncate text-sm font-semibold text-[#3D3A4B]">{displayName}</p>
+              <p className="truncate text-[11px] text-[#7D778F]">{user?.email}</p>
             </div>
           </div>
           {roleMeta && (
@@ -147,7 +147,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         <button
           type="button"
           onClick={handleSignOut}
-          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-rose-200/80 bg-white px-3 py-2 text-sm font-medium text-rose-600 transition-all hover:bg-rose-50 active:scale-[0.98]"
+          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[#F3CFD5] bg-white px-3 py-2 text-sm font-medium text-[#C46674] transition-all hover:bg-[#FDF2F4] active:scale-[0.98]"
         >
           <LogOut className="h-4 w-4" />
           ออกจากระบบ
@@ -166,7 +166,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         <div className="no-print fixed inset-0 z-50 flex lg:hidden">
           <div className="w-72 max-w-[85vw]">{sidebarContent}</div>
           <div
-            className="flex-1 bg-slate-900/40 backdrop-blur-[2px]"
+            className="flex-1 bg-[#3D3A4B]/30 backdrop-blur-[2px]"
             onClick={() => setMobileOpen(false)}
           />
         </div>
@@ -174,26 +174,26 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Topbar */}
-        <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between border-b border-violet-100/80 bg-white/75 px-4 backdrop-blur-md sm:px-6">
+        <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#EFE8F2] bg-[#FDFBFA]/80 px-4 backdrop-blur-md sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="เปิดเมนู"
-              className="rounded-xl p-2 text-slate-600 hover:bg-violet-50 hover:text-violet-700 lg:hidden"
+              className="rounded-xl p-2 text-[#5A546B] hover:bg-[#F4EFF9] hover:text-[#6C5A91] lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
             <div className="hidden sm:flex sm:items-center sm:gap-2">
-              <span className="inline-flex h-2 w-2 rounded-full bg-emerald-400 ring-4 ring-emerald-400/20" />
-              <span className="text-sm font-medium text-slate-700">
-                ยินดีต้อนรับ, <strong className="text-violet-700">{displayName}</strong> ✨
+              <span className="inline-flex h-2.5 w-2.5 rounded-full bg-[#A7E3CE] ring-4 ring-[#A7E3CE]/30" />
+              <span className="text-sm font-medium text-[#5A546B]">
+                ยินดีต้อนรับ, <strong className="text-[#6E5B96]">{displayName}</strong> ✨
               </span>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="hidden rounded-full bg-violet-50 px-3 py-1 text-xs font-medium text-violet-600 md:inline">
+            <span className="hidden rounded-full bg-[#EEF3FB] px-3 py-1 text-xs font-medium text-[#5A74A6] md:inline">
               🕒 {settings.general.timezone}
             </span>
             {roleMeta && <Badge variant={roleMeta.variant}>{roleMeta.label}</Badge>}
