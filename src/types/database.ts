@@ -247,8 +247,8 @@ export const DEFAULT_SYSTEM_SETTINGS: AllSystemSettings = {
     defaultRepeatPolicy: 'once_per_event',
     defaultMaxWinsPerParticipant: 1,
     enableAnimation: true,
-    animationDurationMs: 3200,
-    enableSoundEffect: false,
+    animationDurationMs: 1000,
+    enableSoundEffect: true,
     dataRetentionDays: 365,
   },
 }

@@ -15,6 +15,8 @@ import {
   SlidersHorizontal,
   Sparkles,
   Users,
+  Volume2,
+  VolumeX,
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/features/auth/AuthContext'
@@ -27,6 +29,7 @@ import { FestiveBackdrop } from '@/components/ui/FestiveBackdrop'
 import { LoadingSpinner } from '@/components/feedback/States'
 import { evaluateDrawReadiness, REPEAT_POLICY_LABELS } from '@/utils/drawRules'
 import { formatDateTime, getFriendlyErrorMessage, sortEventsByCode } from '@/utils/format'
+import { playTickSound, playWinnerFanfare } from '@/utils/sound'
 import type {
   EventRecord,
   ExecuteDrawResult,
@@ -62,6 +65,7 @@ export function LuckyDrawPage() {
 
   const [showControls, setShowControls] = useState(true)
   const [isFullscreen, setIsFullscreen] = useState(false)
+  const [soundEnabled, setSoundEnabled] = useState(settings.draw_defaults.enableSoundEffect)
   const [isDrawing, setIsDrawing] = useState(false)
   const [rollingText, setRollingText] = useState<string>('')
   const [winnerResult, setWinnerResult] = useState<ExecuteDrawResult | null>(null)
@@ -71,6 +75,15 @@ export function LuckyDrawPage() {
 
   const drawingLockRef = useRef(false)
   const rollIntervalRef = useRef<number | null>(null)
+  const soundEnabledRef = useRef(soundEnabled)
+
+  useEffect(() => {
+    setSoundEnabled(settings.draw_defaults.enableSoundEffect)
+  }, [settings.draw_defaults.enableSoundEffect])
+
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled
+  }, [soundEnabled])
 
   const selectedEvent = useMemo(
     () => events.find((e) => e.id === selectedEventId) ?? null,
@@ -278,9 +291,11 @@ export function LuckyDrawPage() {
 
       let idx = 0
       setRollingText(pool[0])
+      if (soundEnabledRef.current) playTickSound(0)
       rollIntervalRef.current = window.setInterval(() => {
         idx = (idx + 1) % pool.length
         setRollingText(pool[idx])
+        if (soundEnabledRef.current) playTickSound(idx)
       }, 65)
     }
 
@@ -309,6 +324,7 @@ export function LuckyDrawPage() {
 
         setWinnerResult(drawResult)
         setConfettiKey((k) => k + 1)
+        if (soundEnabledRef.current) playWinnerFanfare()
         toast.success(`🎄 ยินดีด้วย! สุ่มผู้โชคดีสำเร็จ ${drawResult.winners.length} ท่าน`)
         await fetchEligibleCount()
       } else {
@@ -334,6 +350,7 @@ export function LuckyDrawPage() {
 
         setPrizeResult(pResult)
         setConfettiKey((k) => k + 1)
+        if (soundEnabledRef.current) playWinnerFanfare()
         toast.success(`🎁 ได้รับของรางวัล: ${pResult.prize.name}!`)
         if (selectedParticipantId) {
           setSelectedParticipantId('')
@@ -413,6 +430,20 @@ export function LuckyDrawPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSoundEnabled((v) => !v)}
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium backdrop-blur-xs transition ${
+              soundEnabled
+                ? 'border-[#F6E2A3]/50 bg-[#F6E2A3]/25 text-[#FFF7DA] hover:bg-[#F6E2A3]/35'
+                : 'border-white/25 bg-white/10 text-white/75 hover:bg-white/20'
+            }`}
+            title={soundEnabled ? 'ปิดเสียงเอฟเฟกต์' : 'เปิดเสียงเอฟเฟกต์'}
+          >
+            {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+            {soundEnabled ? 'เสียง: เปิด' : 'เสียง: ปิด'}
+          </button>
+
           <button
             type="button"
             onClick={() => setShowControls((v) => !v)}

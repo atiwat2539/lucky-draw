@@ -375,6 +375,19 @@ export function SettingsPage() {
             />
             <span>เปิดใช้ Animation ขณะสุ่มรายชื่อบนหน้าจอ</span>
           </label>
+
+          <label className="flex cursor-pointer items-center gap-2.5 text-sm text-slate-700">
+            <input
+              type="checkbox"
+              checked={drawDefaults.enableSoundEffect}
+              disabled={!isAdmin}
+              onChange={(e) =>
+                setDrawDefaults((p) => ({ ...p, enableSoundEffect: e.target.checked }))
+              }
+              className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+            />
+            <span>เปิดเสียงเอฟเฟกต์ขณะสุ่มและประกาศผล (ค่าเริ่มต้น)</span>
+          </label>
         </Card>
       </div>
 
