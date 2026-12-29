@@ -23,7 +23,6 @@ import { useSystemSettings } from '@/hooks/useSystemSettings'
 import { Badge } from '@/components/ui/Surface'
 import { Button } from '@/components/ui/Button'
 import { Input, Select } from '@/components/ui/FormControls'
-import { ConfirmDialog } from '@/components/ui/Modal'
 import { ConfettiBurst } from '@/components/ui/ConfettiBurst'
 import { FestiveBackdrop } from '@/components/ui/FestiveBackdrop'
 import { LoadingSpinner } from '@/components/feedback/States'
@@ -64,7 +63,6 @@ export function LuckyDrawPage() {
 
   const [showControls, setShowControls] = useState(true)
   const [isFullscreen, setIsFullscreen] = useState(false)
-  const [confirmOpen, setConfirmOpen] = useState(false)
   const [isDrawing, setIsDrawing] = useState(false)
   const [rollingText, setRollingText] = useState<string>('')
   const [winnerResult, setWinnerResult] = useState<ExecuteDrawResult | null>(null)
@@ -261,7 +259,6 @@ export function LuckyDrawPage() {
     if (gameMode === 'winner' && !selectedCategory) return
 
     drawingLockRef.current = true
-    setConfirmOpen(false)
     setIsDrawing(true)
     setErrorMessage(null)
     setWinnerResult(null)
@@ -825,7 +822,7 @@ export function LuckyDrawPage() {
                   className="h-16 rounded-2xl bg-gradient-to-r from-[#F6E2A3] via-[#FFBE98] to-[#F7CAC9] px-12 text-xl font-extrabold text-[#4A384A] shadow-2xl shadow-black/20 transition-transform hover:scale-[1.03] hover:from-[#FFF5CE] hover:via-[#FFCCA9] hover:to-[#FAD6D5]"
                   disabled={isDrawing || !activeReadiness.canDraw}
                   loading={isDrawing}
-                  onClick={() => setConfirmOpen(true)}
+                  onClick={() => void handleConfirmDraw()}
                 >
                   {gameMode === 'winner' ? (
                     <>
@@ -848,27 +845,6 @@ export function LuckyDrawPage() {
           </div>
         </div>
       </main>
-
-      {/* Confirmation Dialog */}
-      <ConfirmDialog
-        open={confirmOpen}
-        onClose={() => setConfirmOpen(false)}
-        onConfirm={handleConfirmDraw}
-        variant="primary"
-        title={
-          gameMode === 'winner'
-            ? 'ยืนยันการเริ่มสุ่มผู้โชคดี 🎄🎉'
-            : 'ยืนยันการสุ่มของรางวัล 🎁✨'
-        }
-        description={
-          gameMode === 'winner'
-            ? `กิจกรรม: ${selectedEvent?.name ?? '-'} | รางวัล: ${selectedCategory?.name ?? '-'} | จำนวนผู้ได้รับรางวัล: ${drawCount} ท่าน จากผู้มีสิทธิ์ปัจจุบัน ${eligibleCount} ท่าน`
-            : selectedParticipantId
-              ? `สุ่มของรางวัลจาก ${openCategories.length} รายการที่เปิดอยู่ เพื่อมอบให้ผู้เข้าร่วมที่เลือกและบันทึกผลทันที`
-              : `สุ่มเลือกของรางวัล 1 รายการจากทั้งหมด ${openCategories.length} รายการที่เปิดอยู่ในกิจกรรมนี้`
-        }
-        confirmLabel="เริ่มสุ่มเลย!"
-      />
     </div>
   )
 }
